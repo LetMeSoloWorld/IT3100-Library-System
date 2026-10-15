@@ -27,10 +27,14 @@ public class SQLiteConnection {
     public static Connection getConnection() throws LibraryException {
         try {
             if (connection == null || connection.isClosed()) {
+                // Thêm dòng này để ép Java nạp Driver SQLite ngay lập tức
+                Class.forName("org.sqlite.JDBC");
                 connection = DriverManager.getConnection(DB_URL);
                 initDatabase(connection);
             }
             return connection;
+        } catch (ClassNotFoundException e) {
+            throw new LibraryException("Chưa nạp thư viện sqlite-jdbc trong Maven (Hãy chuột phải vào pom.xml -> Maven -> Reload project)!", e);
         } catch (SQLException e) {
             throw new LibraryException("Không thể kết nối tới CSDL SQLite: " + e.getMessage(), e);
         }
