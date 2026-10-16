@@ -1,63 +1,68 @@
+// Mức: Dễ — Chương: 3, 4, 7 — Phụ thuộc: Không có
 package library.model;
 
-/**
- * Lớp cha trừu tượng đại diện cho Cá nhân trong hệ thống.
- * Chương áp dụng: Chương 3 (Đóng gói), Chương 4 (Constructor), Chương 7.2 (Abstract Class).
- * Phụ trách: TV3
- */
 public abstract class Person {
-    private String id;        // Mã định danh (VD: "M01")
-    private String fullName;  // Họ và tên
-    private String phone;     // Số điện thoại
-    private String email;     // Email liên hệ
+    private String id;
+    private String fullName;
+    private String phone;
+    private String email;
 
     public Person() {
+        // TODO: Khởi tạo mặc định cho đối tượng Person.
+        throw new UnsupportedOperationException("TODO");
     }
 
     public Person(String id, String fullName, String phone, String email) {
-        this.id = id;
-        this.fullName = fullName;
-        this.phone = phone;
-        this.email = email;
+        // TODO: Gán id, fullName, phone, email vào các thuộc tính tương ứng.
+        throw new UnsupportedOperationException("TODO");
     }
 
-    // Phương thức trừu tượng mô tả vai trò của cá nhân
+    // TODO: Trả về chuỗi mô tả vai trò và thông tin chi tiết của cá nhân.
     public abstract String getRoleDescription();
 
     public String getId() {
-        return id;
+        // TODO: Trả về mã định danh (id).
+        throw new UnsupportedOperationException("TODO");
     }
 
     public void setId(String id) {
-        this.id = id;
+        // TODO: Cập nhật mã định danh (id).
+        throw new UnsupportedOperationException("TODO");
     }
 
     public String getFullName() {
-        return fullName;
+        // TODO: Trả về họ và tên (fullName).
+        throw new UnsupportedOperationException("TODO");
     }
 
     public void setFullName(String fullName) {
-        this.fullName = fullName;
+        // TODO: Cập nhật họ và tên (fullName).
+        throw new UnsupportedOperationException("TODO");
     }
 
     public String getPhone() {
-        return phone;
+        // TODO: Trả về số điện thoại (phone).
+        throw new UnsupportedOperationException("TODO");
     }
 
     public void setPhone(String phone) {
-        this.phone = phone;
+        // TODO: Cập nhật số điện thoại (phone).
+        throw new UnsupportedOperationException("TODO");
     }
 
     public String getEmail() {
-        return email;
+        // TODO: Trả về địa chỉ email.
+        throw new UnsupportedOperationException("TODO");
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        // TODO: Cập nhật địa chỉ email.
+        throw new UnsupportedOperationException("TODO");
     }
 
     @Override
     public String toString() {
-        return getRoleDescription();
+        // TODO: Gọi và trả về kết quả của getRoleDescription().
+        throw new UnsupportedOperationException("TODO");
     }
 }

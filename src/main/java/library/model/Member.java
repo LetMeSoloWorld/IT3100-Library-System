@@ -1,51 +1,50 @@
+// Mức: Dễ — Chương: 5, 6, 7 — Phụ thuộc: Person.java
 package library.model;
 
-/**
- * Lớp Độc giả (Sinh viên mượn sách) kế thừa từ Person.
- * Chương áp dụng: Chương 5.1 (Overloading), Chương 6.3 (Kế thừa), Chương 7.1 (Overriding).
- * Phụ trách: TV3
- */
 public class Member extends Person {
-    private String studentCode; // Mã số sinh viên (VD: "20251001")
-    private int maxBooks;       // Hạn mức mượn tối đa cùng lúc
+    private String studentCode;
+    private int maxBooks;
 
     public static final int DEFAULT_MAX_BOOKS = 5;
 
     public Member() {
-        super();
+        // TODO: Gọi constructor mặc định của lớp cha Person.
+        throw new UnsupportedOperationException("TODO");
     }
 
-    // Constructor đầy đủ 6 tham số
     public Member(String id, String studentCode, String fullName, String phone, String email, int maxBooks) {
-        super(id, fullName, phone, email);
-        this.studentCode = studentCode;
-        this.maxBooks = maxBooks;
+        // TODO: Gọi super(id, fullName, phone, email) và gán studentCode, maxBooks.
+        throw new UnsupportedOperationException("TODO");
     }
 
-    // Chồng phương thức khởi tạo (Overloading): Tự gán hạn mức mặc định là 5 cuốn
     public Member(String id, String studentCode, String fullName, String phone, String email) {
-        this(id, studentCode, fullName, phone, email, DEFAULT_MAX_BOOKS);
+        // TODO: Chồng phương thức khởi tạo: gọi constructor 6 tham số với maxBooks = DEFAULT_MAX_BOOKS (5).
+        throw new UnsupportedOperationException("TODO");
     }
 
     @Override
     public String getRoleDescription() {
-        return String.format("Độc giả [%s] %s - MSSV: %s | SĐT: %s | Hạn mức: %d cuốn",
-                getId(), getFullName(), studentCode, getPhone(), maxBooks);
+        // TODO: Trả về chuỗi thông tin độc giả gồm mã thẻ, họ tên, MSSV, SĐT và hạn mức mượn.
+        throw new UnsupportedOperationException("TODO");
     }
 
     public String getStudentCode() {
-        return studentCode;
+        // TODO: Trả về mã số sinh viên (studentCode).
+        throw new UnsupportedOperationException("TODO");
     }
 
     public void setStudentCode(String studentCode) {
-        this.studentCode = studentCode;
+        // TODO: Cập nhật mã số sinh viên (studentCode).
+        throw new UnsupportedOperationException("TODO");
     }
 
     public int getMaxBooks() {
-        return maxBooks;
+        // TODO: Trả về hạn mức sách được mượn tối đa (maxBooks).
+        throw new UnsupportedOperationException("TODO");
     }
 
     public void setMaxBooks(int maxBooks) {
-        this.maxBooks = maxBooks;
+        // TODO: Cập nhật hạn mức sách được mượn tối đa (maxBooks).
+        throw new UnsupportedOperationException("TODO");
     }
 }

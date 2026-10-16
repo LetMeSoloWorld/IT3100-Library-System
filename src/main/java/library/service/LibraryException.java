@@ -1,19 +1,15 @@
+// Mức: Dễ — Chương: 10 — Phụ thuộc: Không có
 package library.service;
 
-/**
- * Ngoại lệ tự định nghĩa (User-defined Exception) dùng chung cho toàn hệ thống.
- * Chương áp dụng: Chương 10.4 (Tự định nghĩa ngoại lệ).
- * Phụ trách: TV4
- */
 public class LibraryException extends Exception {
 
-    // Khởi tạo ngoại lệ với thông báo lỗi tiếng Việt
     public LibraryException(String message) {
-        super(message);
+        // TODO: Truyền thông báo lỗi (message) lên constructor của lớp cha Exception.
+        throw new UnsupportedOperationException("TODO");
     }
 
-    // Khởi tạo ngoại lệ bọc một ngoại lệ gốc bên dưới (ví dụ bọc SQLException)
     public LibraryException(String message, Throwable cause) {
-        super(message, cause);
+        // TODO: Truyền thông báo lỗi (message) và nguyên nhân gốc (cause) lên lớp cha Exception.
+        throw new UnsupportedOperationException("TODO");
     }
 }

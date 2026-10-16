@@ -1,72 +1,70 @@
+// Mức: Dễ — Chương: 5, 6, 7 — Phụ thuộc: Document.java
 package library.model;
 
-/**
- * Lớp Sách thông thường kế thừa từ Document.
- * Chính sách: Mượn tối đa 14 ngày, phạt quá hạn cố định 3.000đ/ngày.
- * Chương áp dụng: Chương 5.1 (Overloading), Chương 6.3 (Kế thừa), Chương 7.1 (Overriding).
- * Phụ trách: TV1 (Nhóm trưởng)
- */
 public class Book extends Document {
-    private String isbn;      // Mã ISBN của sách
-    private String category;  // Thể loại (CNTT, Toán học, Ngoại ngữ...)
+    private String isbn;
+    private String category;
 
     public static final int BOOK_MAX_BORROW_DAYS = 14;
     public static final double BOOK_DAILY_FINE = 3000.0;
 
     public Book() {
-        super();
+        // TODO: Gọi constructor mặc định của lớp cha Document.
+        throw new UnsupportedOperationException("TODO");
     }
 
-    // Constructor đầy đủ 7 tham số (dùng khi đọc từ CSDL lên)
     public Book(String id, String title, String author, String isbn, String category,
                 int totalQty, int availableQty) {
-        super(id, title, author, totalQty, availableQty);
-        this.isbn = isbn;
-        this.category = category;
+        // TODO: Gọi super(id, title, author, totalQty, availableQty) và gán isbn, category.
+        throw new UnsupportedOperationException("TODO");
     }
 
-    // Chồng phương thức khởi tạo (Overloading - Chương 5.1): Khi mới nhập sách, availableQty = totalQty
     public Book(String id, String title, String author, String isbn, String category, int totalQty) {
-        this(id, title, author, isbn, category, totalQty, totalQty);
+        // TODO: Chồng phương thức khởi tạo: gọi constructor 7 tham số với availableQty = totalQty.
+        throw new UnsupportedOperationException("TODO");
     }
 
     @Override
     public String getTypeLabel() {
-        return "BOOK";
+        // TODO: Trả về chuỗi hằng "BOOK".
+        throw new UnsupportedOperationException("TODO");
     }
 
     @Override
     public int getMaxBorrowDays() {
-        return BOOK_MAX_BORROW_DAYS;
+        // TODO: Trả về số ngày mượn tối đa của sách (BOOK_MAX_BORROW_DAYS = 14).
+        throw new UnsupportedOperationException("TODO");
     }
 
-    // Ghi đè công thức tính phạt của Sách: Phạt tuyến tính 3.000đ * số ngày trễ
     @Override
     public double calculateFine(long overdueDays) {
-        if (overdueDays <= 0) {
-            return 0.0;
-        }
-        return overdueDays * BOOK_DAILY_FINE;
+        // TODO: Nếu overdueDays <= 0 thì trả về 0; ngược lại trả về overdueDays * BOOK_DAILY_FINE (3.000đ/ngày).
+        throw new UnsupportedOperationException("TODO");
     }
 
     @Override
     public String getExtraDetails() {
-        return "ISBN: " + isbn + " | Thể loại: " + category;
+        // TODO: Trả về chuỗi hiển thị ISBN và category của sách.
+        throw new UnsupportedOperationException("TODO");
     }
 
     public String getIsbn() {
-        return isbn;
+        // TODO: Trả về mã ISBN.
+        throw new UnsupportedOperationException("TODO");
     }
 
     public void setIsbn(String isbn) {
-        this.isbn = isbn;
+        // TODO: Cập nhật mã ISBN.
+        throw new UnsupportedOperationException("TODO");
     }
 
     public String getCategory() {
-        return category;
+        // TODO: Trả về thể loại sách (category).
+        throw new UnsupportedOperationException("TODO");
     }
 
     public void setCategory(String category) {
-        this.category = category;
+        // TODO: Cập nhật thể loại sách (category).
+        throw new UnsupportedOperationException("TODO");
     }
 }
