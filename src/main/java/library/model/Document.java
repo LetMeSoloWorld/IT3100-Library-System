@@ -9,13 +9,14 @@ public abstract class Document {
     private int availableQty;
 
     public Document() {
-        // TODO: Khởi tạo mặc định cho tài liệu.
-        throw new UnsupportedOperationException("TODO");
     }
 
     public Document(String id, String title, String author, int totalQty, int availableQty) {
-        // TODO: Gán các tham số id, title, author, totalQty, availableQty vào thuộc tính của đối tượng.
-        throw new UnsupportedOperationException("TODO");
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.totalQty = totalQty;
+        this.availableQty = availableQty;
     }
 
     // TODO: Trả về nhãn loại tài liệu ("BOOK" hoặc "THESIS") ở lớp con.
@@ -33,22 +34,24 @@ public abstract class Document {
     public String getSummaryInfo() {
         // TODO: Ghép và trả về chuỗi tóm tắt tài liệu gồm id, getTypeLabel(), title, author,
         // getExtraDetails(), availableQty, totalQty và getMaxBorrowDays().
-        throw new UnsupportedOperationException("TODO");
+        return String.format("[%s - %s] %s | Tác giả: %s | %s | Kho: %d/%d (Hạn mượn: %d ngày)",
+                id, getTypeLabel(), title, author, getExtraDetails(),
+                availableQty, totalQty, getMaxBorrowDays());
     }
 
     public String getId() {
         // TODO: Trả về mã tài liệu (id).
-        throw new UnsupportedOperationException("TODO");
+        return this.id;
     }
 
     public void setId(String id) {
         // TODO: Cập nhật mã tài liệu (id).
-        throw new UnsupportedOperationException("TODO");
+        this.id = id;
     }
 
     public String getTitle() {
         // TODO: Trả về tên tài liệu (title).
-        throw new UnsupportedOperationException("TODO");
+        return this.title;
     }
 
     public void setTitle(String title) {
@@ -58,17 +61,17 @@ public abstract class Document {
 
     public String getAuthor() {
         // TODO: Trả về tên tác giả (author).
-        throw new UnsupportedOperationException("TODO");
+        return this.author;
     }
 
     public void setAuthor(String author) {
         // TODO: Cập nhật tên tác giả (author).
-        throw new UnsupportedOperationException("TODO");
+        this.author = author;
     }
 
     public int getTotalQty() {
         // TODO: Trả về tổng số lượng nhập kho (totalQty).
-        throw new UnsupportedOperationException("TODO");
+        return this.totalQty;
     }
 
     public void setTotalQty(int totalQty) {
@@ -78,17 +81,17 @@ public abstract class Document {
 
     public int getAvailableQty() {
         // TODO: Trả về số lượng hiện còn trong kho (availableQty).
-        throw new UnsupportedOperationException("TODO");
+        return this.availableQty;
     }
 
     public void setAvailableQty(int availableQty) {
         // TODO: Cập nhật số lượng hiện còn trong kho (availableQty).
-        throw new UnsupportedOperationException("TODO");
+        this.availableQty = availableQty;
     }
 
     @Override
     public String toString() {
         // TODO: Gọi và trả về kết quả của getSummaryInfo().
-        throw new UnsupportedOperationException("TODO");
+        return getSummaryInfo();
     }
 }

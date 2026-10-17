@@ -10,18 +10,20 @@ public class Book extends Document {
 
     public Book() {
         // TODO: Gọi constructor mặc định của lớp cha Document.
-        throw new UnsupportedOperationException("TODO");
+        super();
     }
 
     public Book(String id, String title, String author, String isbn, String category,
                 int totalQty, int availableQty) {
         // TODO: Gọi super(id, title, author, totalQty, availableQty) và gán isbn, category.
-        throw new UnsupportedOperationException("TODO");
+        super(id, title, author, totalQty, availableQty);
+        this.isbn = isbn;
+        this.category = category;
     }
 
     public Book(String id, String title, String author, String isbn, String category, int totalQty) {
         // TODO: Chồng phương thức khởi tạo: gọi constructor 7 tham số với availableQty = totalQty.
-        throw new UnsupportedOperationException("TODO");
+        this(id,title,author,isbn,category,totalQty,totalQty);
     }
 
     @Override
