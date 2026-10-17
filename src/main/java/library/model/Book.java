@@ -29,44 +29,47 @@ public class Book extends Document {
     @Override
     public String getTypeLabel() {
         // TODO: Trả về chuỗi hằng "BOOK".
-        throw new UnsupportedOperationException("TODO");
+        return "BOOK";
     }
 
     @Override
     public int getMaxBorrowDays() {
         // TODO: Trả về số ngày mượn tối đa của sách (BOOK_MAX_BORROW_DAYS = 14).
-        throw new UnsupportedOperationException("TODO");
+        return BOOK_MAX_BORROW_DAYS;
     }
 
     @Override
     public double calculateFine(long overdueDays) {
         // TODO: Nếu overdueDays <= 0 thì trả về 0; ngược lại trả về overdueDays * BOOK_DAILY_FINE (3.000đ/ngày).
-        throw new UnsupportedOperationException("TODO");
+        if(overdueDays > 0){
+            return overdueDays*BOOK_DAILY_FINE;
+        }
+        return 0.0;
     }
 
     @Override
     public String getExtraDetails() {
         // TODO: Trả về chuỗi hiển thị ISBN và category của sách.
-        throw new UnsupportedOperationException("TODO");
+        return "ISBN: " + isbn + " | Thể loại: " + category;
     }
 
     public String getIsbn() {
         // TODO: Trả về mã ISBN.
-        throw new UnsupportedOperationException("TODO");
+        return isbn;
     }
 
     public void setIsbn(String isbn) {
         // TODO: Cập nhật mã ISBN.
-        throw new UnsupportedOperationException("TODO");
+        this.isbn = isbn;
     }
 
     public String getCategory() {
         // TODO: Trả về thể loại sách (category).
-        throw new UnsupportedOperationException("TODO");
+        return category;
     }
 
     public void setCategory(String category) {
         // TODO: Cập nhật thể loại sách (category).
-        throw new UnsupportedOperationException("TODO");
+        this.category = category;
     }
 }

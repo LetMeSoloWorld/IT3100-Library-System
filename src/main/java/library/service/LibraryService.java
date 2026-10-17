@@ -14,37 +14,63 @@ public class LibraryService {
 
     public LibraryService(LibraryRepository repo) {
         // TODO: Gán đối tượng LibraryRepository được truyền vào cho thuộc tính repo.
-        throw new UnsupportedOperationException("TODO");
+        this.repo = repo;
     }
 
     // ==================== VÙNG 1: NGHIỆP VỤ TÀI LIỆU (TV1) ====================
 
     public List<Document> getAllDocuments() throws LibraryException {
         // TODO: Gọi và trả về danh sách toàn bộ tài liệu từ repo.findAllDocuments().
-        throw new UnsupportedOperationException("TODO");
+        return repo.findAllDocuments();
     }
 
     public List<Document> searchDocuments(String keyword) throws LibraryException {
         // TODO: Nếu keyword rỗng hoặc null thì trả về toàn bộ tài liệu; ngược lại gọi repo.searchDocuments(keyword).
-        throw new UnsupportedOperationException("TODO");
+        if(keyword == null || keyword.trim().isEmpty()) return repo.findAllDocuments();
+        return repo.searchDocuments(keyword.trim());
     }
 
     public void addDocument(Document doc) throws LibraryException {
         // TODO: Kiểm tra mã và tên tài liệu không rỗng, totalQty > 0, và mã chưa tồn tại trong repo.
         // Nếu vi phạm thì ném LibraryException; nếu hợp lệ thì gọi repo.saveDocument(doc).
-        throw new UnsupportedOperationException("TODO");
+        if (doc.getId() == null || doc.getId().trim().isEmpty()) {
+            throw new LibraryException("Mã tài liệu không được để trống!");
+        }
+        if (doc.getTitle() == null || doc.getTitle().trim().isEmpty()) {
+            throw new LibraryException("Tên tài liệu không được để trống!");
+        }
+        if (doc.getTotalQty() <= 0) {
+            throw new LibraryException("Tổng số lượng tài liệu phải lớn hơn 0!");
+        }
+        if (repo.findDocumentById(doc.getId()) != null) {
+            throw new LibraryException("Mã tài liệu '" + doc.getId() + "' đã tồn tại!");
+        }
+        repo.saveDocument(doc);
     }
 
     public void updateDocument(Document doc) throws LibraryException {
         // TODO: Kiểm tra tài liệu có tồn tại trong repo và 0 <= availableQty <= totalQty.
         // Nếu hợp lệ thì gọi repo.updateDocument(doc), ngược lại ném LibraryException.
-        throw new UnsupportedOperationException("TODO");
+        if (repo.findDocumentById(doc.getId()) == null) {
+            throw new LibraryException("Không tìm thấy tài liệu có mã '" + doc.getId() + "' để cập nhật!");
+        }
     }
 
     public void deleteDocument(String docId) throws LibraryException {
         // TODO: Kiểm tra tài liệu tồn tại, sau đó duyệt repo.findAllLoans() để kiểm tra nếu tài liệu này
         // đang có phiếu ở trạng thái "BORROWED" thì ném LibraryException chặn xóa; nếu an toàn mới gọi repo.deleteDocument(docId).
-        throw new UnsupportedOperationException("TODO");
+        if (repo.findDocumentById(docId) == null) {
+            throw new LibraryException("Không tìm thấy tài liệu mã '" + docId + "'!");
+        }
+        List<LoanRecord> allLoans = repo.findAllLoans();
+        for (LoanRecord loan : allLoans) {
+            if (loan.getDocument() != null
+                    && loan.getDocument().getId().equalsIgnoreCase(docId)
+                    && LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus())) {
+                throw new LibraryException("Không thể xóa tài liệu '" + docId + "' vì đang có độc giả mượn chưa trả!");
+            }
+        }
+        repo.deleteDocument(docId);
     }
 
     // ==================== VÙNG 2: NGHIỆP VỤ ĐỘC GIẢ (TV3) ====================
