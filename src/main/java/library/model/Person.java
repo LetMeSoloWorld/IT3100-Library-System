@@ -8,61 +8,53 @@ public abstract class Person {
     private String email;
 
     public Person() {
-        // TODO: Khởi tạo mặc định cho đối tượng Person.
-        throw new UnsupportedOperationException("TODO");
+
     }
 
     public Person(String id, String fullName, String phone, String email) {
-        // TODO: Gán id, fullName, phone, email vào các thuộc tính tương ứng.
-        throw new UnsupportedOperationException("TODO");
+        this.id = id;
+        this.fullName = fullName;
+        this.phone = phone;
+        this.email = email;
     }
 
     // TODO: Trả về chuỗi mô tả vai trò và thông tin chi tiết của cá nhân.
     public abstract String getRoleDescription();
 
     public String getId() {
-        // TODO: Trả về mã định danh (id).
-        throw new UnsupportedOperationException("TODO");
+        return id;
     }
 
     public void setId(String id) {
-        // TODO: Cập nhật mã định danh (id).
-        throw new UnsupportedOperationException("TODO");
+        this.id = id;
     }
 
     public String getFullName() {
-        // TODO: Trả về họ và tên (fullName).
-        throw new UnsupportedOperationException("TODO");
+        return fullName;
     }
 
     public void setFullName(String fullName) {
-        // TODO: Cập nhật họ và tên (fullName).
-        throw new UnsupportedOperationException("TODO");
+        this.fullName = fullName;
     }
 
     public String getPhone() {
-        // TODO: Trả về số điện thoại (phone).
-        throw new UnsupportedOperationException("TODO");
+        return phone;
     }
 
     public void setPhone(String phone) {
-        // TODO: Cập nhật số điện thoại (phone).
-        throw new UnsupportedOperationException("TODO");
+        this.phone = phone;
     }
 
     public String getEmail() {
-        // TODO: Trả về địa chỉ email.
-        throw new UnsupportedOperationException("TODO");
+        return email;
     }
 
     public void setEmail(String email) {
-        // TODO: Cập nhật địa chỉ email.
-        throw new UnsupportedOperationException("TODO");
+        this.email = email;
     }
 
     @Override
     public String toString() {
-        // TODO: Gọi và trả về kết quả của getRoleDescription().
-        throw new UnsupportedOperationException("TODO");
+        return getRoleDescription();
     }
 }
