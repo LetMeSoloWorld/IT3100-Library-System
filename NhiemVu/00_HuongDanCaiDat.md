@@ -29,7 +29,8 @@ Chúng ta thống nhất dùng IntelliJ IDEA làm trình soạn thảo chính đ
 ## 3. MẢNG CƠ SỞ DỮ LIỆU (DB BROWSER FOR SQLITE)
 Vì dự án dùng SQLite (CSDL dạng file cục bộ), chúng ta cần phần mềm để mở file này ra xem như xem Excel.
 - **Bước 3.1:** Vào [sqlitebrowser.org/dl/](https://sqlitebrowser.org/dl/)
-- **Bước 3.2:** Tải bản **Standard installer for 64-bit Windows** và cài đặt (Cứ bấm Next liên tục).
+- **Bước 3.2:** Tải bản **Standard installer for 64-bit Windows** và cài đặt (Cứ bấm Next l
+- iên tục).
 - **Bước 3.3:** Khi nào Nhóm trưởng (hoặc TV5) thông báo đã tạo xong file `library.sqlite`, bạn chỉ cần mở phần mềm này lên, bấm `Open Database` và chọn file `.sqlite` đó trong thư mục code của bạn để xem dữ liệu.
 
 ---

@@ -1,11 +1,11 @@
-// Mức: Vừa — Chương: 7, 9 — Phụ thuộc: LibraryRepository.java, Document.java, Book.java, Thesis.java, Member.java, LoanRecord.java, LibraryException.java
 package library.repository;
 
 import library.model.Document;
 import library.model.LoanRecord;
 import library.model.Member;
 import library.service.LibraryException;
-
+import library.model.Book;
+import library.model.Thesis;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,111 +17,258 @@ public class InMemoryRepository implements LibraryRepository {
     private int nextLoanId = 1;
 
     public InMemoryRepository() {
-        // TODO: Gọi hàm seedData() để nạp dữ liệu mẫu trên bộ nhớ RAM khi khởi tạo.
-        throw new UnsupportedOperationException("TODO");
+        seedData();
     }
 
     private void seedData() {
-        // TODO: Khởi tạo sẵn 2-3 Book, 1 Thesis, 2 Member và 2 LoanRecord mẫu đưa vào các ArrayList.
-        throw new UnsupportedOperationException("TODO");
+        LocalDate today = LocalDate.now();
+
+        Book book1 = new Book(
+                "B001", "Clean Code", "Robert C. Martin",
+                "9780132350884", "Prentice Hall", 5, 4
+        );
+
+        Book book2 = new Book(
+                "B002", "Effective Java", "Joshua Bloch",
+                "9780134685991", "Addison-Wesley", 4, 4
+        );
+
+        Thesis thesis1 = new Thesis(
+                "T001", "Ung dung hoc may trong phan loai anh",
+                "Nguyen Van An", "Ky thuat may tinh",
+                "Dai hoc Bach khoa Ha Noi", 2, 1
+        );
+
+        documents.add(book1);
+        documents.add(book2);
+        documents.add(thesis1);
+
+        Member member1 = new Member(
+                "M001", "SV001", "Nguyen Van An",
+                "0912345678", "an@example.com", 3
+        );
+
+        Member member2 = new Member(
+                "M002", "SV002", "Tran Thi Binh",
+                "0987654321", "binh@example.com", 3
+        );
+
+        members.add(member1);
+        members.add(member2);
+
+        LoanRecord loan1 = new LoanRecord(
+                1, "M001", "B001",
+                today.minusDays(5),
+                today.plusDays(9),
+                null, "BORROWED"
+        );
+
+        LoanRecord loan2 = new LoanRecord(
+                2, "M002", "T001",
+                today.minusDays(3),
+                today.plusDays(11),
+                null, "BORROWED"
+        );
+
+        loans.add(loan1);
+        loans.add(loan2);
+
+        nextLoanId = 3;
     }
 
     @Override
     public List<Document> findAllDocuments() {
-        // TODO: Trả về bản sao danh sách toàn bộ tài liệu (new ArrayList<>(documents)).
-        throw new UnsupportedOperationException("TODO");
+        return new ArrayList<>(documents);
     }
 
     @Override
     public Document findDocumentById(String id) {
-        // TODO: Duyệt danh sách documents, trả về tài liệu có mã trùng với id (không phân biệt hoa thường).
-        throw new UnsupportedOperationException("TODO");
+        if (id == null) {
+            return null;
+        }
+        for (int i = 0; i < documents.size(); i++) {
+            Document doc = documents.get(i);
+            if (doc != null && doc.getId() != null && doc.getId().equalsIgnoreCase(id)) {
+                return doc;
+            }
+        }
+        return null;
     }
 
     @Override
     public List<Document> searchDocuments(String keyword) {
-        // TODO: Duyệt documents và lọc ra các tài liệu có title hoặc author chứa keyword.
-        throw new UnsupportedOperationException("TODO");
+        List<Document> result = new ArrayList<>();
+        String key = keyword == null ? "" : keyword.trim().toLowerCase();
+
+        for (int i = 0; i < documents.size(); i++) {
+            Document doc = documents.get(i);
+            if (doc == null) continue;
+
+            String title = doc.getTitle() == null ? "" : doc.getTitle().toLowerCase();
+            String author = doc.getAuthor() == null ? "" : doc.getAuthor().toLowerCase();
+
+            if (title.contains(key) || author.contains(key)) {
+                result.add(doc);
+            }
+        }
+        return result;
     }
 
     @Override
     public void saveDocument(Document doc) {
-        // TODO: Thêm đối tượng doc vào danh sách documents.
-        throw new UnsupportedOperationException("TODO");
+        if (doc != null) {
+            documents.add(doc);
+        }
     }
 
     @Override
     public void updateDocument(Document doc) {
-        // TODO: Tìm vị trí tài liệu có cùng id trong documents và thay thế bằng đối tượng doc mới.
-        throw new UnsupportedOperationException("TODO");
+        if (doc == null || doc.getId() == null) {
+            return;
+        }
+        for (int i = 0; i < documents.size(); i++) {
+            Document existing = documents.get(i);
+            if (existing != null && existing.getId() != null && existing.getId().equalsIgnoreCase(doc.getId())) {
+                documents.set(i, doc);
+                return;
+            }
+        }
     }
 
     @Override
     public void deleteDocument(String id) {
-        // TODO: Xóa phần tử có mã trùng với id khỏi danh sách documents.
-        throw new UnsupportedOperationException("TODO");
+        if (id == null) {
+            return;
+        }
+        for (int i = 0; i < documents.size(); i++) {
+            Document doc = documents.get(i);
+            if (doc != null && doc.getId() != null && doc.getId().equalsIgnoreCase(id)) {
+                documents.remove(i);
+                return;
+            }
+        }
     }
 
     @Override
     public List<Member> findAllMembers() {
-        // TODO: Trả về bản sao danh sách toàn bộ độc giả (new ArrayList<>(members)).
-        throw new UnsupportedOperationException("TODO");
+        return new ArrayList<>(members);
     }
 
     @Override
     public Member findMemberById(String id) {
-        // TODO: Duyệt danh sách members, trả về độc giả có mã trùng với id.
-        throw new UnsupportedOperationException("TODO");
+        if (id == null) {
+            return null;
+        }
+        for (int i = 0; i < members.size(); i++) {
+            Member member = members.get(i);
+            if (member != null && member.getId() != null && member.getId().equals(id)) {
+                return member;
+            }
+        }
+        return null;
     }
 
     @Override
     public List<Member> searchMembers(String keyword) {
-        // TODO: Duyệt members và lọc ra các độc giả có fullName hoặc studentCode chứa keyword.
-        throw new UnsupportedOperationException("TODO");
+        List<Member> result = new ArrayList<>();
+        String key = keyword == null ? "" : keyword.trim().toLowerCase();
+
+        for (int i = 0; i < members.size(); i++) {
+            Member member = members.get(i);
+            if (member == null) continue;
+
+            String fullName = member.getFullName() == null ? "" : member.getFullName().toLowerCase();
+            String studentCode = member.getStudentCode() == null ? "" : member.getStudentCode().toLowerCase();
+
+            if (fullName.contains(key) || studentCode.contains(key)) {
+                result.add(member);
+            }
+        }
+        return result;
     }
 
     @Override
     public void saveMember(Member member) {
-        // TODO: Thêm đối tượng member vào danh sách members.
-        throw new UnsupportedOperationException("TODO");
+        if (member != null) {
+            members.add(member);
+        }
     }
 
     @Override
     public void updateMember(Member member) {
-        // TODO: Tìm vị trí độc giả có cùng id trong members và cập nhật bằng đối tượng member mới.
-        throw new UnsupportedOperationException("TODO");
+        if (member == null || member.getId() == null) {
+            return;
+        }
+        for (int i = 0; i < members.size(); i++) {
+            Member existing = members.get(i);
+            if (existing != null && existing.getId() != null && existing.getId().equals(member.getId())) {
+                members.set(i, member);
+                return;
+            }
+        }
     }
 
     @Override
     public void deleteMember(String id) {
-        // TODO: Xóa độc giả có mã trùng với id khỏi danh sách members.
-        throw new UnsupportedOperationException("TODO");
+        if (id == null) {
+            return;
+        }
+        for (int i = 0; i < members.size(); i++) {
+            Member member = members.get(i);
+            if (member != null && member.getId() != null && member.getId().equals(id)) {
+                members.remove(i);
+                return;
+            }
+        }
     }
 
     @Override
     public List<LoanRecord> findAllLoans() {
-        // TODO: Trả về bản sao danh sách toàn bộ phiếu mượn (new ArrayList<>(loans)).
-        throw new UnsupportedOperationException("TODO");
+        return new ArrayList<>(loans);
     }
 
     @Override
     public LoanRecord findLoanById(int loanId) {
-        // TODO: Duyệt danh sách loans, trả về phiếu mượn có mã bằng loanId.
-        throw new UnsupportedOperationException("TODO");
+        for (int i = 0; i < loans.size(); i++) {
+            LoanRecord loan = loans.get(i);
+            if (loan != null && loan.getLoanId() == loanId) {
+                return loan;
+            }
+        }
+        return null;
     }
 
     @Override
     public void saveLoanAndDecreaseStock(LoanRecord loan, int newAvailableQty) throws LibraryException {
-        // TODO: Tìm tài liệu trong RAM, cập nhật availableQty = newAvailableQty,
-        // gán mã tự tăng nextLoanId++ cho loan và thêm loan vào danh sách loans.
-        throw new UnsupportedOperationException("TODO");
+        if (loan == null) {
+            throw new LibraryException("Phiếu mượn không hợp lệ.");
+        }
+
+        Document doc = findDocumentById(loan.getDocumentId());
+        if (doc == null) {
+            throw new LibraryException("Không tìm thấy tài liệu cần mượn.");
+        }
+
+        doc.setAvailableQty(newAvailableQty);
+        loan.setLoanId(nextLoanId);
+        nextLoanId++;
+        loans.add(loan);
     }
 
     @Override
-    public void markReturnedAndIncreaseStock(int loanId, LocalDate returnDate,
-                                             String documentId, int newAvailableQty) throws LibraryException {
-        // TODO: Tìm phiếu mượn và tài liệu trên RAM, cập nhật returnDate, đổi status thành "RETURNED"
-        // và cập nhật availableQty = newAvailableQty cho tài liệu.
-        throw new UnsupportedOperationException("TODO");
+    public void markReturnedAndIncreaseStock(int loanId, LocalDate returnDate, String documentId, int newAvailableQty) throws LibraryException {
+        LoanRecord loan = findLoanById(loanId);
+        if (loan == null) {
+            throw new LibraryException("Không tìm thấy phiếu mượn.");
+        }
+
+        Document doc = findDocumentById(documentId);
+        if (doc == null) {
+            throw new LibraryException("Không tìm thấy tài liệu cần trả.");
+        }
+
+        loan.setReturnDate(returnDate);
+        loan.setStatus("RETURNED");
+        doc.setAvailableQty(newAvailableQty);
     }
 }
