@@ -1,15 +1,22 @@
 package library.repository;
 
+import library.model.Book;
 import library.model.Document;
 import library.model.LoanRecord;
 import library.model.Member;
-import library.service.LibraryException;
-import library.model.Book;
 import library.model.Thesis;
+import library.service.LibraryException;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Cài đặt LibraryRepository lưu trữ trực tiếp trên bộ nhớ RAM (ArrayList).
+ * Phục vụ Demo Console cuối Tuần 7 và chế độ chạy dự phòng (--in-memory).
+ * Chương áp dụng: Chương 7.4 (Thực thi Interface), Chương 9.2 (Collection ArrayList).
+ * Phụ trách: TV4 & TV2
+ */
 public class InMemoryRepository implements LibraryRepository {
     private final List<Document> documents = new ArrayList<>();
     private final List<Member> members = new ArrayList<>();
@@ -20,62 +27,28 @@ public class InMemoryRepository implements LibraryRepository {
         seedData();
     }
 
+    // Nạp sẵn dữ liệu mẫu trên RAM để chạy thử ngay lập tức
     private void seedData() {
-        LocalDate today = LocalDate.now();
+        Book b1 = new Book("B01", "Lập trình Hướng đối tượng Java", "Trịnh Thành Trung", "978-604-1", "CNTT", 5, 4);
+        Book b2 = new Book("B02", "Cấu trúc dữ liệu và Giải thuật", "Đỗ Trung Tuấn", "978-604-2", "CNTT", 3, 3);
+        Thesis t1 = new Thesis("T01", "Nghiên cứu hệ thống gợi ý sách", "Nguyễn Minh Hiếu", "TS. Lê Văn A", 2025, 2, 1);
+        documents.add(b1);
+        documents.add(b2);
+        documents.add(t1);
 
-        Book book1 = new Book(
-                "B001", "Clean Code", "Robert C. Martin",
-                "9780132350884", "Prentice Hall", 5, 4
-        );
+        Member m1 = new Member("M01", "20251001", "Nguyễn Văn An", "0912345678", "an.nv@sis.hust.edu.vn", 5);
+        Member m2 = new Member("M02", "20251002", "Trần Thị Bình", "0923456789", "binh.tt@sis.hust.edu.vn", 5);
+        members.add(m1);
+        members.add(m2);
 
-        Book book2 = new Book(
-                "B002", "Effective Java", "Joshua Bloch",
-                "9780134685991", "Addison-Wesley", 4, 4
-        );
-
-        Thesis thesis1 = new Thesis(
-                "T001", "Ung dung hoc may trong phan loai anh",
-                "Nguyen Van An", "Ky thuat may tinh",
-                "Dai hoc Bach khoa Ha Noi", 2, 1
-        );
-
-        documents.add(book1);
-        documents.add(book2);
-        documents.add(thesis1);
-
-        Member member1 = new Member(
-                "M001", "SV001", "Nguyen Van An",
-                "0912345678", "an@example.com", 3
-        );
-
-        Member member2 = new Member(
-                "M002", "SV002", "Tran Thi Binh",
-                "0987654321", "binh@example.com", 3
-        );
-
-        members.add(member1);
-        members.add(member2);
-
-        LoanRecord loan1 = new LoanRecord(
-                1, "M001", "B001",
-                today.minusDays(5),
-                today.plusDays(9),
-                null, "BORROWED"
-        );
-
-        LoanRecord loan2 = new LoanRecord(
-                2, "M002", "T001",
-                today.minusDays(3),
-                today.plusDays(11),
-                null, "BORROWED"
-        );
-
-        loans.add(loan1);
-        loans.add(loan2);
-
-        nextLoanId = 3;
+        // 1 phiếu mượn Sách đang quá hạn và 1 phiếu mượn Luận văn đang quá hạn để test Đa hình tính phạt
+        loans.add(new LoanRecord(nextLoanId++, m1, b1,
+                LocalDate.now().minusDays(20), LocalDate.now().minusDays(6), null, LoanRecord.STATUS_BORROWED));
+        loans.add(new LoanRecord(nextLoanId++, m2, t1,
+                LocalDate.now().minusDays(12), LocalDate.now().minusDays(5), null, LoanRecord.STATUS_BORROWED));
     }
 
+    // --- 1. TÀI LIỆU ---
     @Override
     public List<Document> findAllDocuments() {
         return new ArrayList<>(documents);
@@ -83,14 +56,8 @@ public class InMemoryRepository implements LibraryRepository {
 
     @Override
     public Document findDocumentById(String id) {
-        if (id == null) {
-            return null;
-        }
-        for (int i = 0; i < documents.size(); i++) {
-            Document doc = documents.get(i);
-            if (doc != null && doc.getId() != null && doc.getId().equalsIgnoreCase(id)) {
-                return doc;
-            }
+        for (Document d : documents) {
+            if (d.getId().equalsIgnoreCase(id)) return d;
         }
         return null;
     }
@@ -98,17 +65,10 @@ public class InMemoryRepository implements LibraryRepository {
     @Override
     public List<Document> searchDocuments(String keyword) {
         List<Document> result = new ArrayList<>();
-        String key = keyword == null ? "" : keyword.trim().toLowerCase();
-
-        for (int i = 0; i < documents.size(); i++) {
-            Document doc = documents.get(i);
-            if (doc == null) continue;
-
-            String title = doc.getTitle() == null ? "" : doc.getTitle().toLowerCase();
-            String author = doc.getAuthor() == null ? "" : doc.getAuthor().toLowerCase();
-
-            if (title.contains(key) || author.contains(key)) {
-                result.add(doc);
+        String kw = keyword.toLowerCase();
+        for (Document d : documents) {
+            if (d.getTitle().toLowerCase().contains(kw) || d.getAuthor().toLowerCase().contains(kw)) {
+                result.add(d);
             }
         }
         return result;
@@ -116,19 +76,13 @@ public class InMemoryRepository implements LibraryRepository {
 
     @Override
     public void saveDocument(Document doc) {
-        if (doc != null) {
-            documents.add(doc);
-        }
+        documents.add(doc);
     }
 
     @Override
     public void updateDocument(Document doc) {
-        if (doc == null || doc.getId() == null) {
-            return;
-        }
         for (int i = 0; i < documents.size(); i++) {
-            Document existing = documents.get(i);
-            if (existing != null && existing.getId() != null && existing.getId().equalsIgnoreCase(doc.getId())) {
+            if (documents.get(i).getId().equalsIgnoreCase(doc.getId())) {
                 documents.set(i, doc);
                 return;
             }
@@ -137,18 +91,10 @@ public class InMemoryRepository implements LibraryRepository {
 
     @Override
     public void deleteDocument(String id) {
-        if (id == null) {
-            return;
-        }
-        for (int i = 0; i < documents.size(); i++) {
-            Document doc = documents.get(i);
-            if (doc != null && doc.getId() != null && doc.getId().equalsIgnoreCase(id)) {
-                documents.remove(i);
-                return;
-            }
-        }
+        documents.removeIf(d -> d.getId().equalsIgnoreCase(id));
     }
 
+    // --- 2. ĐỘC GIẢ ---
     @Override
     public List<Member> findAllMembers() {
         return new ArrayList<>(members);
@@ -156,14 +102,8 @@ public class InMemoryRepository implements LibraryRepository {
 
     @Override
     public Member findMemberById(String id) {
-        if (id == null) {
-            return null;
-        }
-        for (int i = 0; i < members.size(); i++) {
-            Member member = members.get(i);
-            if (member != null && member.getId() != null && member.getId().equals(id)) {
-                return member;
-            }
+        for (Member m : members) {
+            if (m.getId().equalsIgnoreCase(id)) return m;
         }
         return null;
     }
@@ -171,17 +111,10 @@ public class InMemoryRepository implements LibraryRepository {
     @Override
     public List<Member> searchMembers(String keyword) {
         List<Member> result = new ArrayList<>();
-        String key = keyword == null ? "" : keyword.trim().toLowerCase();
-
-        for (int i = 0; i < members.size(); i++) {
-            Member member = members.get(i);
-            if (member == null) continue;
-
-            String fullName = member.getFullName() == null ? "" : member.getFullName().toLowerCase();
-            String studentCode = member.getStudentCode() == null ? "" : member.getStudentCode().toLowerCase();
-
-            if (fullName.contains(key) || studentCode.contains(key)) {
-                result.add(member);
+        String kw = keyword.toLowerCase();
+        for (Member m : members) {
+            if (m.getFullName().toLowerCase().contains(kw) || m.getStudentCode().toLowerCase().contains(kw)) {
+                result.add(m);
             }
         }
         return result;
@@ -189,19 +122,13 @@ public class InMemoryRepository implements LibraryRepository {
 
     @Override
     public void saveMember(Member member) {
-        if (member != null) {
-            members.add(member);
-        }
+        members.add(member);
     }
 
     @Override
     public void updateMember(Member member) {
-        if (member == null || member.getId() == null) {
-            return;
-        }
         for (int i = 0; i < members.size(); i++) {
-            Member existing = members.get(i);
-            if (existing != null && existing.getId() != null && existing.getId().equals(member.getId())) {
+            if (members.get(i).getId().equalsIgnoreCase(member.getId())) {
                 members.set(i, member);
                 return;
             }
@@ -210,18 +137,10 @@ public class InMemoryRepository implements LibraryRepository {
 
     @Override
     public void deleteMember(String id) {
-        if (id == null) {
-            return;
-        }
-        for (int i = 0; i < members.size(); i++) {
-            Member member = members.get(i);
-            if (member != null && member.getId() != null && member.getId().equals(id)) {
-                members.remove(i);
-                return;
-            }
-        }
+        members.removeIf(m -> m.getId().equalsIgnoreCase(id));
     }
 
+    // --- 3. PHIẾU MƯỢN ---
     @Override
     public List<LoanRecord> findAllLoans() {
         return new ArrayList<>(loans);
@@ -229,46 +148,33 @@ public class InMemoryRepository implements LibraryRepository {
 
     @Override
     public LoanRecord findLoanById(int loanId) {
-        for (int i = 0; i < loans.size(); i++) {
-            LoanRecord loan = loans.get(i);
-            if (loan != null && loan.getLoanId() == loanId) {
-                return loan;
-            }
+        for (LoanRecord l : loans) {
+            if (l.getLoanId() == loanId) return l;
         }
         return null;
     }
 
     @Override
     public void saveLoanAndDecreaseStock(LoanRecord loan, int newAvailableQty) throws LibraryException {
-        if (loan == null) {
-            throw new LibraryException("Phiếu mượn không hợp lệ.");
-        }
-
-        Document doc = findDocumentById(loan.getDocumentId());
+        Document doc = findDocumentById(loan.getDocument().getId());
         if (doc == null) {
-            throw new LibraryException("Không tìm thấy tài liệu cần mượn.");
+            throw new LibraryException("Không tìm thấy tài liệu để cập nhật kho.");
         }
-
         doc.setAvailableQty(newAvailableQty);
-        loan.setLoanId(nextLoanId);
-        nextLoanId++;
+        loan.setLoanId(nextLoanId++);
         loans.add(loan);
     }
 
     @Override
-    public void markReturnedAndIncreaseStock(int loanId, LocalDate returnDate, String documentId, int newAvailableQty) throws LibraryException {
+    public void markReturnedAndIncreaseStock(int loanId, LocalDate returnDate,
+                                             String documentId, int newAvailableQty) throws LibraryException {
         LoanRecord loan = findLoanById(loanId);
-        if (loan == null) {
-            throw new LibraryException("Không tìm thấy phiếu mượn.");
-        }
-
         Document doc = findDocumentById(documentId);
-        if (doc == null) {
-            throw new LibraryException("Không tìm thấy tài liệu cần trả.");
+        if (loan == null || doc == null) {
+            throw new LibraryException("Không tìm thấy phiếu mượn hoặc tài liệu tương ứng.");
         }
-
         loan.setReturnDate(returnDate);
-        loan.setStatus("RETURNED");
+        loan.setStatus(LoanRecord.STATUS_RETURNED);
         doc.setAvailableQty(newAvailableQty);
     }
 }
