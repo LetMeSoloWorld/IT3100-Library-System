@@ -51,9 +51,16 @@ public class LibraryService {
     public void updateDocument(Document doc) throws LibraryException {
         // TODO: Kiểm tra tài liệu có tồn tại trong repo và 0 <= availableQty <= totalQty.
         // Nếu hợp lệ thì gọi repo.updateDocument(doc), ngược lại ném LibraryException.
+        if (doc == null || doc.getId() == null) {
+            throw new LibraryException("Thông tin tài liệu không hợp lệ!");
+        }
         if (repo.findDocumentById(doc.getId()) == null) {
             throw new LibraryException("Không tìm thấy tài liệu có mã '" + doc.getId() + "' để cập nhật!");
         }
+        if (doc.getAvailableQty() < 0 || doc.getAvailableQty() > doc.getTotalQty()) {
+            throw new LibraryException("Số lượng tồn kho không hợp lệ!");
+        }
+        repo.updateDocument(doc);
     }
 
     public void deleteDocument(String docId) throws LibraryException {
