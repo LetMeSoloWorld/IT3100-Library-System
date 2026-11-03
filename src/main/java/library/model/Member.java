@@ -13,7 +13,7 @@ public class Member extends Person {
 
     public Member(String id, String studentCode, String fullName, String phone, String email, int maxBooks) {
         super(id, fullName, phone, email);
-        this.studenCode = studentCode;
+        this.studentCode = studentCode;
         this.maxBooks = maxBooks;
     }
 
