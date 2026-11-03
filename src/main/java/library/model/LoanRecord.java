@@ -17,14 +17,17 @@ public class LoanRecord {
     private String status;
 
     public LoanRecord() {
-        // TODO: Khởi tạo mặc định cho phiếu mượn.
-        throw new UnsupportedOperationException("TODO");
     }
 
     public LoanRecord(int loanId, Member borrower, Document document,
                       LocalDate borrowDate, LocalDate dueDate, LocalDate returnDate, String status) {
-        // TODO: Gán đầy đủ 7 tham số vào các thuộc tính của LoanRecord (Kết tập Member và Document).
-        throw new UnsupportedOperationException("TODO");
+        this.loanId = loanId;
+        this.borrower = borrower;
+        this.document = document;
+        this.borrowDate = borrowDate;
+        this.dueDate = dueDate;
+        this.returnDate = returnDate;
+        this.status = status;
     }
 
     public boolean isOverdue() {
