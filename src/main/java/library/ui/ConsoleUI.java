@@ -15,8 +15,8 @@ import java.util.Map;
 import java.util.Scanner;
 
 public class ConsoleUI {
-    private LibraryService service;
-    private Scanner scanner;
+    private final LibraryService service;
+    private final Scanner scanner;
 
     public ConsoleUI(LibraryService service) {
         // TODO: Gán đối tượng LibraryService và khởi tạo Scanner(System.in) để đọc dữ liệu từ bàn phím.
@@ -112,7 +112,7 @@ public class ConsoleUI {
         }
         System.out.println("--- DANH SÁCH TÀI LIỆU ---");
         for (Document doc : docs) {
-            System.out.println(doc.toString()); // Giả sử lớp Document có hàm toString() mô tả tóm tắt
+            System.out.println(doc.getSummaryInfo()); // Giả sử lớp Document có hàm toString() mô tả tóm tắt
         }
     }
 
@@ -120,19 +120,19 @@ public class ConsoleUI {
         // TODO: Nhập thông tin sách từ bàn phím, tạo đối tượng Book và gọi service.addDocument().
         System.out.println("--- THÊM SÁCH MỚI ---");
         System.out.print("Nhập ID tài liệu: ");
-        String id = scanner.nextLine();
+        String id = scanner.nextLine().trim();
         System.out.print("Nhập tiêu đề: ");
-        String title = scanner.nextLine();
+        String title = scanner.nextLine().trim();
         System.out.print("Nhập tác giả: ");
-        String author = scanner.nextLine();
+        String author = scanner.nextLine().trim();
         System.out.print("Nhập tổng số lượng: ");
         int totalQty = Integer.parseInt(scanner.nextLine().trim());
 
         // Các thông tin riêng của Book (ví dụ extra_1 là ISBN, extra_2 là Publisher/Genre tùy thiết kế nhóm bạn)
         System.out.print("Nhập ISBN: ");
-        String isbn = scanner.nextLine();
+        String isbn = scanner.nextLine().trim();
         System.out.print("Nhập thể loại: ");
-        String category = scanner.nextLine();
+        String category = scanner.nextLine().trim();
 
         // Khởi tạo đối tượng Book (kế thừa từ Document)
         Book book = new Book(id, title, author, isbn, category,totalQty);
@@ -144,17 +144,17 @@ public class ConsoleUI {
         // TODO: Nhập thông tin luận văn từ bàn phím, tạo đối tượng Thesis và gọi service.addDocument().
         System.out.println("--- THÊM LUẬN VĂN MỚI ---");
         System.out.print("Nhập ID tài liệu: ");
-        String id = scanner.nextLine();
+        String id = scanner.nextLine().trim();
         System.out.print("Nhập tiêu đề: ");
-        String title = scanner.nextLine();
+        String title = scanner.nextLine().trim();
         System.out.print("Nhập tác giả: ");
-        String author = scanner.nextLine();
+        String author = scanner.nextLine().trim();
         System.out.print("Nhập tổng số lượng: ");
         int totalQty = Integer.parseInt(scanner.nextLine().trim());
 
         // Thông tin riêng của Thesis (ví dụ extra_1 là University, extra_2 là Degree/Year)
         System.out.print("Nhập tên người hướng dẫn: ");
-        String advisor = scanner.nextLine();
+        String advisor = scanner.nextLine().trim();
         System.out.print("Nhập năm bảo vệ: ");
         int defenseYear = Integer.parseInt(scanner.nextLine().trim());
 
@@ -166,7 +166,7 @@ public class ConsoleUI {
     private void searchDocumentsFlow() throws LibraryException {
         // TODO: Nhập từ khóa tìm kiếm, gọi service.searchDocuments() và in kết quả.
         System.out.print("Nhập từ khóa tìm kiếm (tiêu đề/tác giả): ");
-        String keyword = scanner.nextLine();
+        String keyword = scanner.nextLine().trim();
         List<Document> results = service.searchDocuments(keyword);
         if (results.isEmpty()) {
             System.out.println("Không tìm thấy tài liệu phù hợp với từ khóa: " + keyword);
@@ -174,14 +174,14 @@ public class ConsoleUI {
         }
         System.out.println("--- KẾT QUẢ TÌM KIẾM ---");
         for (Document doc : results) {
-            System.out.println(doc.toString());
+            System.out.println(doc.getSummaryInfo());
         }
     }
 
     private void deleteDocumentFlow() throws LibraryException {
         // TODO: Nhập mã tài liệu cần xóa và gọi service.deleteDocument().
         System.out.print("Nhập mã tài liệu cần xóa: ");
-        String id = scanner.nextLine();
+        String id = scanner.nextLine().trim();
         service.deleteDocument(id);
         System.out.println("Xóa tài liệu thành công!");
     }
@@ -203,15 +203,15 @@ public class ConsoleUI {
         // TODO: Nhập thông tin độc giả từ bàn phím, tạo đối tượng Member và gọi service.addMember().
         System.out.println("--- THÊM ĐỘC GIẢ MỚI ---");
         System.out.print("Nhập ID độc giả: ");
-        String id = scanner.nextLine();
+        String id = scanner.nextLine().trim();
         System.out.print("Nhập mã sinh viên: ");
-        String studentCode = scanner.nextLine();
+        String studentCode = scanner.nextLine().trim();
         System.out.print("Nhập họ và tên: ");
-        String fullName = scanner.nextLine();
+        String fullName = scanner.nextLine().trim();
         System.out.print("Nhập số điện thoại: ");
-        String phone = scanner.nextLine();
+        String phone = scanner.nextLine().trim();
         System.out.print("Nhập email: ");
-        String email = scanner.nextLine();
+        String email = scanner.nextLine().trim();
 
         Member member = new Member(id, studentCode, fullName, phone, email);
         service.addMember(member);
@@ -222,9 +222,9 @@ public class ConsoleUI {
         // TODO: Nhập mã độc giả và mã tài liệu, gọi service.borrowDocument() và in hạn phải trả.
         System.out.println("--- MƯỢN TÀI LIỆU ---");
         System.out.print("Nhập mã độc giả (member_id): ");
-        String memberId = scanner.nextLine();
+        String memberId = scanner.nextLine().trim();
         System.out.print("Nhập mã tài liệu (document_id): ");
-        String documentId = scanner.nextLine();
+        String documentId = scanner.nextLine().trim();
 
         // Gọi hàm mượn sách từ service (giả sử trả về ngày/hạn trả hoặc thông tin phiếu mượn)
         LoanRecord loan = service.borrowDocument(memberId, documentId);
