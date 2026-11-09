@@ -25,6 +25,36 @@ public class DocumentScreen extends Application {
     private static LibraryService sharedService;
     private final LibraryService service;
 
+    // Đưa các thành phần giao diện thành thuộc tính của lớp
+    // để các hàm xử lý Thêm/Sửa/Xóa có thể sử dụng.
+    private final TableView<Document> table = createDocumentTable();
+
+    private final TextField searchField = new TextField();
+
+    private final TextField idField = new TextField();
+    private final TextField titleField = new TextField();
+    private final TextField authorField = new TextField();
+    private final TextField totalQtyField = new TextField("1");
+
+    private final TextField isbnField = new TextField();
+    private final TextField categoryField = new TextField();
+
+    private final TextField advisorField = new TextField();
+    private final TextField defenseYearField = new TextField();
+
+    private final ComboBox<String> typeBox = new ComboBox<>();
+
+    private final List<TextField> textFields = List.of(
+            idField,
+            titleField,
+            authorField,
+            totalQtyField,
+            isbnField,
+            categoryField,
+            advisorField,
+            defenseYearField
+    );
+
     public DocumentScreen() {
         service = sharedService != null
                 ? sharedService
@@ -32,11 +62,13 @@ public class DocumentScreen extends Application {
     }
 
     /**
-     * Gọi trước Application.launch() để truyền service dùng chung.
+     * Có thể gọi trước Application.launch()
+     * để truyền một service dùng chung.
      */
     public static void setSharedService(LibraryService service) {
         sharedService = Objects.requireNonNull(
-                service, "LibraryService không được null"
+                service,
+                "LibraryService không được null"
         );
     }
 
@@ -60,6 +92,8 @@ public class DocumentScreen extends Application {
         primaryStage.setMinHeight(650);
         primaryStage.show();
     }
+
+    // ==================== MENU ====================
 
     private MenuBar createMenuBar(
             BorderPane root,
@@ -105,11 +139,15 @@ public class DocumentScreen extends Application {
 
         Menu managementMenu = new Menu("Quản lý");
         managementMenu.getItems().addAll(
-                documentItem, memberItem, loanItem
+                documentItem,
+                memberItem,
+                loanItem
         );
 
         return new MenuBar(systemMenu, managementMenu);
     }
+
+    // ==================== MÀN HÌNH TÀI LIỆU ====================
 
     public Pane createDocumentPane() {
         Label heading = new Label("QUẢN LÝ TÀI LIỆU");
@@ -117,57 +155,41 @@ public class DocumentScreen extends Application {
                 "-fx-font-size: 24px; -fx-font-weight: bold;"
         );
 
-        // ==================== BẢNG TÀI LIỆU ====================
+        // ---------- Tìm kiếm ----------
 
-        TableView<Document> table = createDocumentTable();
-
-        // ==================== TÌM KIẾM ====================
-
-        TextField searchField = new TextField();
         searchField.setPromptText(
                 "Tìm theo tên tài liệu hoặc tác giả..."
         );
 
         Button searchButton = new Button("Tìm kiếm");
-        searchButton.setStyle(
-                "-fx-background-color: #0b72e7;"
-                        + "-fx-text-fill: white;"
-                        + "-fx-font-weight: bold;"
-        );
 
         searchButton.setOnAction(event ->
-                loadDocuments(table, searchField.getText())
+                loadDocuments(searchField.getText())
         );
 
+        // Nhấn Enter trong ô tìm kiếm cũng thực hiện tìm kiếm.
         searchField.setOnAction(event -> searchButton.fire());
 
         Button reloadButton = new Button("Tải lại");
+
         reloadButton.setOnAction(event -> {
             searchField.clear();
-            loadDocuments(table, "");
+            loadDocuments("");
         });
 
         HBox searchBar = new HBox(
-                10, searchField, searchButton, reloadButton
+                10,
+                searchField,
+                searchButton,
+                reloadButton
         );
+
         searchBar.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(searchField, Priority.ALWAYS);
 
-        // ==================== FORM THÔNG TIN ====================
+        // ---------- Form thông tin ----------
 
-        TextField idField = new TextField();
-        TextField titleField = new TextField();
-        TextField authorField = new TextField();
-        TextField totalQtyField = new TextField("1");
-
-        TextField isbnField = new TextField();
-        TextField categoryField = new TextField();
-
-        TextField advisorField = new TextField();
-        TextField defenseYearField = new TextField();
-
-        ComboBox<String> typeBox = new ComboBox<>();
-        typeBox.getItems().addAll("Sách", "Luận văn");
+        typeBox.getItems().setAll("Sách", "Luận văn");
         typeBox.getSelectionModel().selectFirst();
         typeBox.setMaxWidth(Double.MAX_VALUE);
 
@@ -180,35 +202,28 @@ public class DocumentScreen extends Application {
                 new Label("Mã tài liệu"), idField,
                 new Label("Loại tài liệu"), typeBox
         );
+
         form.addRow(
                 1,
                 new Label("Tên tài liệu"), titleField,
                 new Label("Tác giả"), authorField
         );
+
         form.addRow(
                 2,
                 new Label("Tổng số lượng"), totalQtyField
         );
+
         form.addRow(
                 3,
                 new Label("ISBN"), isbnField,
                 new Label("Thể loại sách"), categoryField
         );
+
         form.addRow(
                 4,
                 new Label("GV hướng dẫn"), advisorField,
                 new Label("Năm bảo vệ"), defenseYearField
-        );
-
-        List<TextField> textFields = List.of(
-                idField,
-                titleField,
-                authorField,
-                totalQtyField,
-                isbnField,
-                categoryField,
-                advisorField,
-                defenseYearField
         );
 
         for (TextField field : textFields) {
@@ -216,88 +231,95 @@ public class DocumentScreen extends Application {
             GridPane.setHgrow(field, Priority.ALWAYS);
         }
 
-        // Chỉ mở các trường phù hợp với loại tài liệu.
+        // Chọn Luận văn thì khóa các ô riêng của Sách.
         isbnField.disableProperty().bind(
                 typeBox.valueProperty().isEqualTo("Luận văn")
         );
+
         categoryField.disableProperty().bind(
                 isbnField.disableProperty()
         );
 
+        // Chọn Sách thì khóa các ô riêng của Luận văn.
         advisorField.disableProperty().bind(
                 typeBox.valueProperty().isEqualTo("Sách")
         );
+
         defenseYearField.disableProperty().bind(
                 advisorField.disableProperty()
         );
 
-        // Chọn tài liệu trong bảng để hiển thị thông tin trên form.
+        // Khi đang chọn tài liệu để sửa:
+        // - Không cho đổi mã tài liệu.
+        // - Không cho đổi giữa Sách và Luận văn.
+        idField.editableProperty().bind(
+                table.getSelectionModel()
+                        .selectedItemProperty()
+                        .isNull()
+        );
+
+        typeBox.disableProperty().bind(
+                table.getSelectionModel()
+                        .selectedItemProperty()
+                        .isNotNull()
+        );
+
+        // Chọn một dòng trong bảng thì điền thông tin xuống form.
         table.getSelectionModel()
                 .selectedItemProperty()
                 .addListener((observable, oldDocument, document) -> {
                     if (document == null) {
+                        resetFormFields();
                         return;
                     }
 
-                    idField.setText(document.getId());
-                    titleField.setText(document.getTitle());
-                    authorField.setText(document.getAuthor());
-                    totalQtyField.setText(
-                            String.valueOf(document.getTotalQty())
-                    );
-
-                    isbnField.clear();
-                    categoryField.clear();
-                    advisorField.clear();
-                    defenseYearField.clear();
-
-                    if (document instanceof Book book) {
-                        typeBox.setValue("Sách");
-                        isbnField.setText(book.getIsbn());
-                        categoryField.setText(book.getCategory());
-                    } else if (document instanceof Thesis thesis) {
-                        typeBox.setValue("Luận văn");
-                        advisorField.setText(thesis.getAdvisor());
-                        defenseYearField.setText(
-                                String.valueOf(thesis.getDefenseYear())
-                        );
-                    }
+                    showDocumentOnForm(document);
                 });
 
-        // ==================== CÁC NÚT THAO TÁC ====================
+        // ---------- Các nút thao tác ----------
 
         Button addButton = new Button("Thêm");
         Button editButton = new Button("Sửa");
         Button deleteButton = new Button("Xóa");
         Button clearButton = new Button("Làm mới form");
 
-        // TODO: Nối các nút với service ở bước hoàn thiện CRUD.
-        for (Button button :
-                List.of(addButton, editButton, deleteButton)) {
-            button.setDisable(true);
-            button.setTooltip(new Tooltip(
-                    "Chức năng đang được hoàn thiện."
-            ));
-        }
+        // Đang chọn tài liệu thì chỉ sửa/xóa.
+        // Muốn thêm tài liệu mới, bấm Làm mới form trước.
+        addButton.disableProperty().bind(
+                table.getSelectionModel()
+                        .selectedItemProperty()
+                        .isNotNull()
+        );
 
-        clearButton.setOnAction(event -> {
-            table.getSelectionModel().clearSelection();
+        // Chưa chọn tài liệu thì không cho sửa/xóa.
+        editButton.disableProperty().bind(
+                table.getSelectionModel()
+                        .selectedItemProperty()
+                        .isNull()
+        );
 
-            for (TextField field : textFields) {
-                field.clear();
-            }
+        deleteButton.disableProperty().bind(
+                table.getSelectionModel()
+                        .selectedItemProperty()
+                        .isNull()
+        );
 
-            totalQtyField.setText("1");
-            typeBox.getSelectionModel().selectFirst();
-            idField.requestFocus();
-        });
+        addButton.setOnAction(event -> addDocument());
+        editButton.setOnAction(event -> editDocument());
+        deleteButton.setOnAction(event -> deleteDocument());
+        clearButton.setOnAction(event -> clearForm());
 
         HBox actions = new HBox(
-                10, addButton, editButton, deleteButton, clearButton
+                10,
+                addButton,
+                editButton,
+                deleteButton,
+                clearButton
         );
+
         actions.setAlignment(Pos.CENTER_LEFT);
 
-        // ==================== GHÉP BỐ CỤC ====================
+        // ---------- Ghép bố cục ----------
 
         Label formHeading = new Label("Thông tin tài liệu");
         formHeading.setStyle(
@@ -318,25 +340,360 @@ public class DocumentScreen extends Application {
         content.setStyle("-fx-background-color: white;");
         VBox.setVgrow(table, Priority.ALWAYS);
 
-        loadDocuments(table, "");
+        // Khi mở màn hình, tải toàn bộ tài liệu.
+        loadDocuments("");
 
         return content;
     }
 
+    // ==================== THÊM TÀI LIỆU ====================
+
+    private void addDocument() {
+        if (table.getSelectionModel().getSelectedItem() != null) {
+            showAlert(
+                    Alert.AlertType.WARNING,
+                    "Thêm tài liệu",
+                    "Hãy bấm Làm mới form trước khi nhập tài liệu mới."
+            );
+            return;
+        }
+
+        try {
+            // null nghĩa là đang tạo tài liệu mới.
+            Document document = readDocumentFromForm(null);
+
+            service.addDocument(document);
+        } catch (LibraryException exception) {
+            showAlert(
+                    Alert.AlertType.ERROR,
+                    "Không thể thêm tài liệu",
+                    exception.getMessage()
+            );
+            return;
+        }
+
+        refreshAfterChange("Thêm tài liệu thành công.");
+    }
+
+    // ==================== SỬA TÀI LIỆU ====================
+
+    private void editDocument() {
+        Document selectedDocument =
+                table.getSelectionModel().getSelectedItem();
+
+        if (selectedDocument == null) {
+            showAlert(
+                    Alert.AlertType.WARNING,
+                    "Sửa tài liệu",
+                    "Hãy chọn một tài liệu trong bảng để sửa."
+            );
+            return;
+            ;
+        }
+
+        try {
+            // Tạo đối tượng chứa thông tin mới.
+            // Chưa sửa trực tiếp đối tượng đang nằm trong bảng.
+            Document updatedDocument =
+                    readDocumentFromForm(selectedDocument);
+
+            service.updateDocument(updatedDocument);
+        } catch (LibraryException exception) {
+            showAlert(
+                    Alert.AlertType.ERROR,
+                    "Không thể sửa tài liệu",
+                    exception.getMessage()
+            );
+            return;
+        }
+
+        refreshAfterChange("Cập nhật tài liệu thành công.");
+    }
+
+    // ==================== XÓA TÀI LIỆU ====================
+
+    private void deleteDocument() {
+        Document selectedDocument =
+                table.getSelectionModel().getSelectedItem();
+
+        if (selectedDocument == null) {
+            showAlert(
+                    Alert.AlertType.WARNING,
+                    "Xóa tài liệu",
+                    "Hãy chọn một tài liệu trong bảng để xóa."
+            );
+            return;
+        }
+
+        Alert confirmation = createAlert(
+                Alert.AlertType.CONFIRMATION,
+                "Xác nhận xóa",
+                "Bạn có chắc muốn xóa tài liệu:\n"
+                        + selectedDocument.getId()
+                        + " - "
+                        + selectedDocument.getTitle()
+                        + "?"
+        );
+
+        ButtonType result = confirmation.showAndWait()
+                .orElse(ButtonType.CANCEL);
+
+        // Bấm Hủy hoặc đóng hộp thoại thì không xóa.
+        if (result != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            // Service kiểm tra và chặn xóa nếu còn người mượn.
+            service.deleteDocument(selectedDocument.getId());
+        } catch (LibraryException exception) {
+            showAlert(
+                    Alert.AlertType.ERROR,
+                    "Không thể xóa tài liệu",
+                    exception.getMessage()
+            );
+            return;
+        }
+
+        refreshAfterChange("Xóa tài liệu thành công.");
+    }
+
+    // ==================== ĐỌC DỮ LIỆU TỪ FORM ====================
+
+    /**
+     * existingDocument == null: thêm tài liệu mới.
+     * existingDocument != null: sửa tài liệu đã có.
+     */
+    private Document readDocumentFromForm(
+            Document existingDocument
+    ) throws LibraryException {
+        // Khi sửa, giữ nguyên mã của tài liệu đã chọn.
+        String id = existingDocument == null
+                ? idField.getText().trim()
+                : existingDocument.getId();
+
+        String title = titleField.getText().trim();
+        String author = authorField.getText().trim();
+
+        if (id == null || id.isBlank()) {
+            throw new LibraryException(
+                    "Mã tài liệu không được để trống."
+            );
+        }
+
+        if (title.isBlank()) {
+            throw new LibraryException(
+                    "Tên tài liệu không được để trống."
+            );
+        }
+
+        int totalQty = readPositiveInteger(
+                totalQtyField,
+                "Tổng số lượng"
+        );
+
+        // Tài liệu mới: toàn bộ số lượng đều đang ở trong kho.
+        int availableQty = totalQty;
+
+        if (existingDocument != null) {
+            // Ví dụ: tổng cũ 5, còn lại 3 => đang mượn 2.
+            int borrowedQty = existingDocument.getTotalQty()
+                    - existingDocument.getAvailableQty();
+
+            if (borrowedQty < 0
+                    || existingDocument.getAvailableQty() < 0) {
+                throw new LibraryException(
+                        "Dữ liệu tồn kho hiện tại không hợp lệ."
+                );
+            }
+
+            // Không thể đặt tổng mới nhỏ hơn số đang được mượn.
+            if (totalQty < borrowedQty) {
+                throw new LibraryException(
+                        "Đang có " + borrowedQty + " bản được mượn. "
+                                + "Tổng số lượng không được nhỏ hơn "
+                                + borrowedQty + "."
+                );
+            }
+
+            // Giữ nguyên số bản đang được mượn.
+            availableQty = totalQty - borrowedQty;
+        }
+
+        String type = typeBox.getValue();
+
+        if ("Sách".equals(type)) {
+            return new Book(
+                    id,
+                    title,
+                    author,
+                    isbnField.getText().trim(),
+                    categoryField.getText().trim(),
+                    totalQty,
+                    availableQty
+            );
+        }
+
+        if ("Luận văn".equals(type)) {
+            int defenseYear = readPositiveInteger(
+                    defenseYearField,
+                    "Năm bảo vệ"
+            );
+
+            return new Thesis(
+                    id,
+                    title,
+                    author,
+                    advisorField.getText().trim(),
+                    defenseYear,
+                    totalQty,
+                    availableQty
+            );
+        }
+
+        throw new LibraryException(
+                "Hãy chọn loại tài liệu là Sách hoặc Luận văn."
+        );
+    }
+
+    /**
+     * Đọc số nguyên dương từ một ô nhập.
+     * Ví dụ hợp lệ: 1, 5, 2026.
+     * Không hợp lệ: rỗng, abc, 1.5, 0, -2.
+     */
+    private int readPositiveInteger(
+            TextField field,
+            String fieldName
+    ) throws LibraryException {
+        int value;
+
+        try {
+            value = Integer.parseInt(field.getText().trim());
+        } catch (NumberFormatException exception) {
+            throw new LibraryException(
+                    fieldName + " phải là số nguyên dương "
+                            + "không vượt quá " + Integer.MAX_VALUE + "."
+            );
+        }
+
+        if (value <= 0) {
+            throw new LibraryException(
+                    fieldName + " phải lớn hơn 0."
+            );
+        }
+
+        return value;
+    }
+
+    // ==================== HIỂN THỊ VÀ LÀM MỚI FORM ====================
+
+    private void showDocumentOnForm(Document document) {
+        idField.setText(document.getId());
+        titleField.setText(document.getTitle());
+        authorField.setText(document.getAuthor());
+        totalQtyField.setText(
+                String.valueOf(document.getTotalQty())
+        );
+
+        // Xóa thông tin riêng của tài liệu chọn trước đó.
+        isbnField.clear();
+        categoryField.clear();
+        advisorField.clear();
+        defenseYearField.clear();
+
+        if (document instanceof Book book) {
+            typeBox.setValue("Sách");
+            isbnField.setText(book.getIsbn());
+            categoryField.setText(book.getCategory());
+        } else if (document instanceof Thesis thesis) {
+            typeBox.setValue("Luận văn");
+            advisorField.setText(thesis.getAdvisor());
+            defenseYearField.setText(
+                    String.valueOf(thesis.getDefenseYear())
+            );
+        }
+    }
+
+    private void resetFormFields() {
+        for (TextField field : textFields) {
+            field.clear();
+        }
+
+        totalQtyField.setText("1");
+        typeBox.getSelectionModel().selectFirst();
+    }
+
+    private void clearForm() {
+        table.getSelectionModel().clearSelection();
+        resetFormFields();
+        idField.requestFocus();
+    }
+
+    // ==================== TẢI DỮ LIỆU VÀO BẢNG ====================
+
+    private void loadDocuments(String keyword) {
+        try {
+            List<Document> documents =
+                    service.searchDocuments(keyword);
+
+            table.getItems().setAll(documents);
+            clearForm();
+        } catch (LibraryException exception) {
+            showAlert(
+                    Alert.AlertType.ERROR,
+                    "Lỗi tải tài liệu",
+                    exception.getMessage()
+            );
+        }
+    }
+
+    /**
+     * Gọi sau khi Thêm/Sửa/Xóa đã thành công.
+     * Xóa bộ lọc để hiển thị toàn bộ danh sách mới nhất.
+     */
+    private void refreshAfterChange(String successMessage) {
+        searchField.clear();
+        clearForm();
+
+        try {
+            table.getItems().setAll(service.getAllDocuments());
+        } catch (LibraryException exception) {
+            showAlert(
+                    Alert.AlertType.WARNING,
+                    "Chưa tải lại được bảng",
+                    successMessage
+                            + "\nNhưng chưa tải lại được danh sách:\n"
+                            + exception.getMessage()
+                            + "\nHãy bấm Tải lại."
+            );
+            return;
+        }
+
+        showAlert(
+                Alert.AlertType.INFORMATION,
+                "Thành công",
+                successMessage
+        );
+    }
+
+    // ==================== TẠO BẢNG ====================
+
     private TableView<Document> createDocumentTable() {
-        TableView<Document> table = new TableView<>();
+        TableView<Document> documentTable = new TableView<>();
 
-        table.setPlaceholder(new Label(
-                "Không có tài liệu để hiển thị."
-        ));
+        documentTable.setPlaceholder(
+                new Label("Không có tài liệu để hiển thị.")
+        );
 
-        table.setColumnResizePolicy(
+        documentTable.setColumnResizePolicy(
                 TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
         );
 
-        table.getColumns().setAll(List.of(
+        documentTable.getColumns().setAll(List.of(
                 createColumn(
-                        "Mã tài liệu", Document::getId, 100
+                        "Mã tài liệu",
+                        Document::getId,
+                        100
                 ),
                 createColumn(
                         "Loại",
@@ -345,23 +702,33 @@ public class DocumentScreen extends Application {
                         90
                 ),
                 createColumn(
-                        "Tên tài liệu", Document::getTitle, 210
+                        "Tên tài liệu",
+                        Document::getTitle,
+                        210
                 ),
                 createColumn(
-                        "Tác giả", Document::getAuthor, 150
+                        "Tác giả",
+                        Document::getAuthor,
+                        150
                 ),
                 createColumn(
-                        "Tổng số", Document::getTotalQty, 75
+                        "Tổng số",
+                        Document::getTotalQty,
+                        75
                 ),
                 createColumn(
-                        "Còn lại", Document::getAvailableQty, 75
+                        "Còn lại",
+                        Document::getAvailableQty,
+                        75
                 ),
                 createColumn(
-                        "Thông tin riêng", Document::getExtraDetails, 310
+                        "Thông tin riêng",
+                        Document::getExtraDetails,
+                        310
                 )
         ));
 
-        return table;
+        return documentTable;
     }
 
     private <T> TableColumn<Document, T> createColumn(
@@ -369,7 +736,8 @@ public class DocumentScreen extends Application {
             Function<Document, T> getter,
             double width
     ) {
-        TableColumn<Document, T> column = new TableColumn<>(heading);
+        TableColumn<Document, T> column =
+                new TableColumn<>(heading);
 
         column.setCellValueFactory(cell ->
                 new ReadOnlyObjectWrapper<>(
@@ -382,29 +750,36 @@ public class DocumentScreen extends Application {
         return column;
     }
 
-    private void loadDocuments(
-            TableView<Document> table,
-            String keyword
+    // ==================== HỘP THOẠI ====================
+
+    private Alert createAlert(
+            Alert.AlertType type,
+            String title,
+            String message
     ) {
-        try {
-            List<Document> documents = service.searchDocuments(keyword);
-            table.getItems().setAll(documents);
-        } catch (LibraryException exception) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new Alert(type);
 
-            if (table.getScene() != null
-                    && table.getScene().getWindow() != null) {
-                alert.initOwner(table.getScene().getWindow());
-            }
-
-            alert.setTitle("Lỗi tải tài liệu");
-            alert.setHeaderText(
-                    "Không thể tải danh sách tài liệu"
-            );
-            alert.setContentText(exception.getMessage());
-            alert.showAndWait();
+        if (table.getScene() != null
+                && table.getScene().getWindow() != null) {
+            alert.initOwner(table.getScene().getWindow());
         }
+
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+
+        return alert;
     }
+
+    private void showAlert(
+            Alert.AlertType type,
+            String title,
+            String message
+    ) {
+        createAlert(type, title, message).showAndWait();
+    }
+
+    // ==================== CÁC MÀN HÌNH KHÁC ====================
 
     private Pane createScreen(
             Supplier<Pane> screenFactory,
@@ -413,7 +788,6 @@ public class DocumentScreen extends Application {
         try {
             return screenFactory.get();
         } catch (UnsupportedOperationException exception) {
-            // Hai màn hình hiện còn TODO trong dự án.
             Label title = new Label(heading);
             title.setStyle(
                     "-fx-font-size: 22px; -fx-font-weight: bold;"
