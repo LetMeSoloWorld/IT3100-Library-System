@@ -68,43 +68,113 @@ public class SQLiteRepository implements LibraryRepository {
 
     private Member mapRowToMember(ResultSet rs) throws SQLException {
         // TODO: Đọc các cột từ ResultSet của bảng members và khởi tạo đối tượng Member.
-        throw new UnsupportedOperationException("TODO");
+        String id = rs.getString("id");
+        String studentCode = rs.getString("student_code");
+        String fullName = rs.getString("full_name");
+        String phone = rs.getString("phone");
+        String email = rs.getString("email");
+        int maxBooks = rs.getInt("max_books");
+        return new Member(id, studentCode, fullName, phone, email, maxBooks);
     }
 
     @Override
     public List<Member> findAllMembers() throws LibraryException {
         // TODO: Chạy SELECT * FROM members qua PreparedStatement và trả về danh sách Member.
-        throw new UnsupportedOperationException("TODO");
+        List<Member> members = new java.util.ArrayList<>();
+        String sql = "SELECT * FROM members";
+        // Chỉ đặt PreparedStatement và ResultSet vào try-with-resources để không làm đóng mất kết nối chung
+        try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                members.add(mapRowToMember(rs));
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi lấy danh sách độc giả: " + e.getMessage());
+        }
+        return members;
     }
 
     @Override
     public Member findMemberById(String id) throws LibraryException {
         // TODO: Chạy SELECT ... FROM members WHERE id = ? qua PreparedStatement và trả về Member.
-        throw new UnsupportedOperationException("TODO");
+        String sql = "SELECT * FROM members WHERE id = ?";
+        try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            pstmt.setString(1, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapRowToMember(rs);
+                }
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi tìm độc giả theo ID: " + e.getMessage());
+        }
+        return null;
     }
 
     @Override
     public List<Member> searchMembers(String keyword) throws LibraryException {
         // TODO: Chạy SELECT ... FROM members WHERE full_name LIKE ? OR student_code LIKE ? với "%keyword%".
-        throw new UnsupportedOperationException("TODO");
+        List<Member> members = new java.util.ArrayList<>();
+        String sql = "SELECT * FROM members WHERE full_name LIKE ? OR student_code LIKE ?";
+        try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            String searchPattern = "%" + keyword + "%";
+            pstmt.setString(1, searchPattern);
+            pstmt.setString(2, searchPattern);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    members.add(mapRowToMember(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi tìm kiếm độc giả: " + e.getMessage());
+        }
+        return members;
     }
 
     @Override
     public void saveMember(Member member) throws LibraryException {
         // TODO: Chạy INSERT INTO members VALUES (?, ?, ?, ?, ?, ?) qua PreparedStatement.
-        throw new UnsupportedOperationException("TODO");
+        String sql = "INSERT INTO members (id, student_code, full_name, phone, email, max_books) VALUES (?, ?, ?, ?, ?, ?)";
+        try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            pstmt.setString(1, member.getId());
+            pstmt.setString(2, member.getStudentCode());
+            pstmt.setString(3, member.getFullName());
+            pstmt.setString(4, member.getPhone());
+            pstmt.setString(5, member.getEmail());
+            pstmt.setInt(6, member.getMaxBooks());
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi thêm độc giả: " + e.getMessage());
+        }
     }
 
     @Override
     public void updateMember(Member member) throws LibraryException {
         // TODO: Chạy UPDATE members SET ... WHERE id = ? qua PreparedStatement.
-        throw new UnsupportedOperationException("TODO");
+        String sql = "UPDATE members SET student_code = ?, full_name = ?, phone = ?, email = ?, max_books = ? WHERE id = ?";
+        try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            pstmt.setString(1, member.getStudentCode());
+            pstmt.setString(2, member.getFullName());
+            pstmt.setString(3, member.getPhone());
+            pstmt.setString(4, member.getEmail());
+            pstmt.setInt(5, member.getMaxBooks());
+            pstmt.setString(6, member.getId());
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi cập nhật độc giả: " + e.getMessage());
+        }
     }
 
     @Override
     public void deleteMember(String id) throws LibraryException {
         // TODO: Chạy DELETE FROM members WHERE id = ? qua PreparedStatement.
-        throw new UnsupportedOperationException("TODO");
+        String sql = "DELETE FROM members WHERE id = ?";
+        try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            pstmt.setString(1, id);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi xóa độc giả: " + e.getMessage());
+        }
     }
 
     // ==================== VÙNG 3: BẢNG LOANS & TRANSACTION (TV2) ====================

@@ -85,29 +85,55 @@ public class LibraryService {
 
     public List<Member> getAllMembers() throws LibraryException {
         // TODO: Gọi và trả về danh sách toàn bộ độc giả từ repo.findAllMembers().
-        throw new UnsupportedOperationException("TODO");
+        return repo.findAllMembers();
     }
 
     public List<Member> searchMembers(String keyword) throws LibraryException {
         // TODO: Nếu keyword rỗng hoặc null thì trả về toàn bộ độc giả; ngược lại gọi repo.searchMembers(keyword).
-        throw new UnsupportedOperationException("TODO");
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return repo.findAllMembers();
+        }
+        return repo.searchMembers(keyword.trim());
     }
 
     public void addMember(Member member) throws LibraryException {
         // TODO: Kiểm tra mã độc giả và họ tên không rỗng, mã chưa tồn tại trong repo.
         // Nếu vi phạm ném LibraryException; nếu hợp lệ gọi repo.saveMember(member).
-        throw new UnsupportedOperationException("TODO");
+        if (member.getId() == null || member.getId().trim().isEmpty()) {
+            throw new LibraryException("Mã độc giả không được để trống");
+        }
+        if (member.getFullName() == null || member.getFullName().trim().isEmpty()) {
+            throw new LibraryException("Họ tên độc giả không được để trống");
+        }
+        if (repo.findMemberById(member.getId()) != null) {
+            throw new LibraryException("Mã độc giả '" + member.getId() + "' đã tồn tại!");
+        }
+        repo.saveMember(member);
     }
 
     public void updateMember(Member member) throws LibraryException {
         // TODO: Kiểm tra độc giả có tồn tại trong repo không; nếu có thì gọi repo.updateMember(member).
-        throw new UnsupportedOperationException("TODO");
+        if (repo.findMemberById(member.getId()) == null) {
+            throw new LibraryException("Không tìm thấy độc giả có mã '" + member.getId() + "' để cập nhật!");
+        }
+        repo.updateMember(member);
     }
 
     public void deleteMember(String memberId) throws LibraryException {
         // TODO: Kiểm tra độc giả tồn tại, sau đó duyệt repo.findAllLoans() để chặn xóa (ném LibraryException)
         // nếu độc giả này đang có phiếu mượn ở trạng thái "BORROWED"; nếu không có mới gọi repo.deleteMember(memberId).
-        throw new UnsupportedOperationException("TODO");
+        if (repo.findMemberById(memberId) == null) {
+            throw new LibraryException("Không tìm thấy độc giả có mã '" + memberId );
+        }
+        List<LoanRecord> allLoans = repo.findAllLoans();
+        for (LoanRecord loan : allLoans) {
+            if (loan.getBorrower() != null
+                    && loan.getBorrower().getId().equalsIgnoreCase(memberId)
+                    && LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus())) {
+                throw new LibraryException("Không thể xóa độc giả vì vẫn đang mượn sách chưa trả!");
+            }
+        }
+        repo.deleteMember(memberId);
     }
 
     // ==================== VÙNG 3: MƯỢN / TRẢ & THỐNG KÊ (TV2 & TV5) ====================
