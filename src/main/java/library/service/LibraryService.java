@@ -119,8 +119,8 @@ public class LibraryService {
         }
         List<LoanRecord> allLoans = repo.findAllLoans();
         for (LoanRecord loan : allLoans) {
-            if (loan.getMemberId() != null
-                    && loan.getMemberId().equalsIgnoreCase(memberId)
+            if (loan.getBorrower() != null
+                    && loan.getBorrower().getId().equalsIgnoreCase(memberId)
                     && LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus())) {
                 throw new LibraryException("Không thể xóa độc giả vì vẫn đang mượn sách chưa trả!");
             }
