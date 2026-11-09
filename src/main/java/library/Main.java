@@ -17,7 +17,7 @@ public class Main {
     public static void main(String[] args) {
         // TODO: Kiểm tra tham số dòng lệnh args để chọn Repository (SQLiteRepository hoặc InMemoryRepository),
         // khởi tạo LibraryService và khởi chạy giao diện chính thức (JavaFX DocumentScreen hoặc ConsoleUI).
-        boolean useInMemory = false;
+        boolean useInMemory = true;
         for (String arg : args) {
             if ("--in-memory".equalsIgnoreCase(arg)) {
                 useInMemory = true;

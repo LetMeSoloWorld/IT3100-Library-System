@@ -31,101 +31,94 @@ public class LoanRecord {
     }
 
     public boolean isOverdue() {
-        // TODO: Kiểm tra quá hạn: nếu chưa trả (returnDate == null) thì so sánh LocalDate.now() > dueDate;
-        // nếu đã trả thì so sánh returnDate > dueDate.
-        if (returnDate == null) return LocalDate.now().isAfter(dueDate);
-        else return returnDate.isAfter(dueDate);
+        if (dueDate == null) return false;
+        if (returnDate == null) {
+            return LocalDate.now().isAfter(dueDate);
+        }
+        return returnDate.isAfter(dueDate);
     }
 
     public long getOverdueDays() {
-        // TODO: Nếu không quá hạn (!isOverdue()) trả về 0; ngược lại tính số ngày chênh lệch từ dueDate
-        // đến ngày trả thực tế (hoặc ngày hiện tại nếu chưa trả).
-        if (!isOverdue()) return 0;
-        else
-        {
-            if (returnDate == null) return ChronoUnit.DAYS.between(LocalDate.now(), dueDate);
-            else return ChronoUnit.DAYS.between(returnDate, dueDate);
+        if (!isOverdue()) {
+            return 0;
         }
+        // ChronoUnit.DAYS.between(startInclusive, endExclusive): dueDate phai dung truoc de ra so duong
+        LocalDate endDate = (returnDate != null) ? returnDate : LocalDate.now();
+        return ChronoUnit.DAYS.between(dueDate, endDate);
     }
 
     public double getFineAmount() {
-        // TODO: Gọi đa hình document.calculateFine(getOverdueDays()) để tính tiền phạt theo loại tài liệu.
+        if (document == null) return 0.0;
         return document.calculateFine(getOverdueDays());
     }
 
     public int getLoanId() {
-        // TODO: Trả về mã phiếu mượn (loanId).
-        throw new UnsupportedOperationException("TODO");
+        return loanId;
     }
 
     public void setLoanId(int loanId) {
-        // TODO: Cập nhật mã phiếu mượn (loanId).
-        throw new UnsupportedOperationException("TODO");
+        this.loanId = loanId;
     }
 
     public Member getBorrower() {
-        // TODO: Trả về đối tượng độc giả mượn sách (borrower).
-        throw new UnsupportedOperationException("TODO");
+        return borrower;
     }
 
     public void setBorrower(Member borrower) {
-        // TODO: Cập nhật đối tượng độc giả mượn sách (borrower).
-        throw new UnsupportedOperationException("TODO");
+        this.borrower = borrower;
     }
 
     public Document getDocument() {
-        // TODO: Trả về đối tượng tài liệu được mượn (document).
-        throw new UnsupportedOperationException("TODO");
+        return document;
     }
 
     public void setDocument(Document document) {
-        // TODO: Cập nhật đối tượng tài liệu được mượn (document).
-        throw new UnsupportedOperationException("TODO");
+        this.document = document;
     }
 
     public LocalDate getBorrowDate() {
-        // TODO: Trả về ngày mượn (borrowDate).
-        throw new UnsupportedOperationException("TODO");
+        return borrowDate;
     }
 
     public void setBorrowDate(LocalDate borrowDate) {
-        // TODO: Cập nhật ngày mượn (borrowDate).
-        throw new UnsupportedOperationException("TODO");
+        this.borrowDate = borrowDate;
     }
 
     public LocalDate getDueDate() {
-        // TODO: Trả về hạn phải trả (dueDate).
-        throw new UnsupportedOperationException("TODO");
+        return dueDate;
     }
 
     public void setDueDate(LocalDate dueDate) {
-        // TODO: Cập nhật hạn phải trả (dueDate).
-        throw new UnsupportedOperationException("TODO");
+        this.dueDate = dueDate;
     }
 
     public LocalDate getReturnDate() {
-        // TODO: Trả về ngày trả thực tế (returnDate).
-        throw new UnsupportedOperationException("TODO");
+        return returnDate;
     }
 
     public void setReturnDate(LocalDate returnDate) {
-        // TODO: Cập nhật ngày trả thực tế (returnDate).
-        throw new UnsupportedOperationException("TODO");
+        this.returnDate = returnDate;
     }
 
     public String getStatus() {
-        // TODO: Trả về trạng thái phiếu mượn ("BORROWED" hoặc "RETURNED").
-        throw new UnsupportedOperationException("TODO");
+        return status;
     }
 
     public void setStatus(String status) {
-        // TODO: Cập nhật trạng thái phiếu mượn.
-        throw new UnsupportedOperationException("TODO");
+        this.status = status;
     }
 
     @Override
     public String toString() {
-        // TODO: Trả về chuỗi thông tin chi tiết của phiếu mượn kèm số ngày quá hạn và tiền phạt.
-        throw new UnsupportedOperationException("TODO");
+        String memberInfo = (borrower != null) ? borrower.getFullName() + " (" + borrower.getStudentCode() + ")" : "N/A";
+        String docTitle = (document != null) ? document.getTitle() : "N/A";
+        return String.format("Mã phiếu: %d | Độc giả: %s | Tài liệu: %s | Hạn trả: %s | Trạng thái: %s | Quá hạn: %d ngày | Tiền phạt: %,.0f VNĐ",
+                loanId,
+                memberInfo,
+                docTitle,
+                dueDate != null ? dueDate.toString() : "N/A",
+                status != null ? status : "N/A",
+                getOverdueDays(),
+                getFineAmount());
     }
 }
