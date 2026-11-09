@@ -8,6 +8,7 @@ import library.repository.LibraryRepository;
 
 import java.util.List;
 import java.util.Map;
+import java.time.LocalDate; //phục vụ cho dueDate ở hàm borrowDocument
 
 public class LibraryService {
     private LibraryRepository repo;
@@ -113,21 +114,63 @@ public class LibraryService {
 
     public List<LoanRecord> getAllLoans() throws LibraryException {
         // TODO: Gọi và trả về danh sách toàn bộ phiếu mượn từ repo.findAllLoans().
-        throw new UnsupportedOperationException("TODO");
+        return repo.findAllLoans();
     }
 
     public LoanRecord borrowDocument(String memberId, String documentId) throws LibraryException {
         // TODO: Kiểm tra độc giả và tài liệu tồn tại, availableQty > 0, độc giả chưa vượt hạn mức maxBooks
         // và không giữ phiếu nào đang quá hạn. Tính dueDate = today.plusDays(doc.getMaxBorrowDays())
         // rồi gọi repo.saveLoanAndDecreaseStock(newLoan, doc.getAvailableQty() - 1).
-        throw new UnsupportedOperationException("TODO");
+        Member member = repo.findMemberById(memberId);
+        Document doc = repo.findDocumentById(documentId);
+
+        if (member == null && doc == null) {
+            throw new LibraryException("Độc giả hoặc Tài liệu không tồn tại!");
+        }
+
+        if (doc.getAvailableQty() <= 0) {
+            throw new LibraryException("Đã hết Tài liệu trong kho!");
+        }
+
+        int currentLoans = 0;
+        for (LoanRecord loan: repo.findAllLoans())
+        {
+            if (loan.getBorrower().getId().equals(memberId)) {
+                ++currentLoans;
+                if (loan.isOverdue())
+                    throw new LibraryException("Độc giả đã có Tài liệu quá hạn trả!");
+            }
+        }
+        if (currentLoans >= member.getMaxBooks())
+            throw new LibraryException("Độc giả đã đạt giới hạn mượn tối đa!");
+        LocalDate today = LocalDate.now();
+        LocalDate dueDate = today.plusDays(doc.getMaxBorrowDays());
+        LoanRecord newLoan = new LoanRecord(0, member, doc, today, dueDate, null, LoanRecord.STATUS_BORROWED);
+
+        repo.saveLoanAndDecreaseStock(newLoan, doc.getAvailableQty() - 1);
+        return newLoan;
     }
 
     public double returnDocument(int loanId) throws LibraryException {
         // TODO: Kiểm tra phiếu mượn tồn tại và đang ở trạng thái "BORROWED".
         // Gọi repo.markReturnedAndIncreaseStock(...) với ngày hiện tại và số lượng tồn kho + 1,
         // sau đó trả về số tiền phạt quá hạn loan.getFineAmount().
-        throw new UnsupportedOperationException("TODO");
+        LoanRecord loan = repo.findLoanById(loanId);
+        if (loan == null) {
+            throw new LibraryException("Phiếu mượn không tồn tại!");
+        }
+        if (!loan.getStatus().equals("BORROWED")) {
+            throw new LibraryException("Phiếu mượn đã được hoàn trả!");
+        }
+
+        Document doc = repo.findDocumentById(loan.getDocument().getId());
+        String docId = doc.getId();
+
+        LocalDate returnDate = LocalDate.now();
+        repo.markReturnedAndIncreaseStock(loanId, returnDate, docId, doc.getAvailableQty()+1);
+        
+        return loan.getFineAmount();
+
     }
 
     public List<LoanRecord> getOverdueLoans() throws LibraryException {

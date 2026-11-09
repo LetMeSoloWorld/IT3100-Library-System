@@ -2,6 +2,7 @@
 package library.model;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 public class LoanRecord {
     public static final String STATUS_BORROWED = "BORROWED";
@@ -16,31 +17,40 @@ public class LoanRecord {
     private String status;
 
     public LoanRecord() {
-        // TODO: Khởi tạo mặc định cho phiếu mượn.
-        throw new UnsupportedOperationException("TODO");
     }
 
     public LoanRecord(int loanId, Member borrower, Document document,
                       LocalDate borrowDate, LocalDate dueDate, LocalDate returnDate, String status) {
-        // TODO: Gán đầy đủ 7 tham số vào các thuộc tính của LoanRecord (Kết tập Member và Document).
-        throw new UnsupportedOperationException("TODO");
+        this.loanId = loanId;
+        this.borrower = borrower;
+        this.document = document;
+        this.borrowDate = borrowDate;
+        this.dueDate = dueDate;
+        this.returnDate = returnDate;
+        this.status = status;
     }
 
     public boolean isOverdue() {
         // TODO: Kiểm tra quá hạn: nếu chưa trả (returnDate == null) thì so sánh LocalDate.now() > dueDate;
         // nếu đã trả thì so sánh returnDate > dueDate.
-        throw new UnsupportedOperationException("TODO");
+        if (returnDate == null) return LocalDate.now().isAfter(dueDate);
+        else return returnDate.isAfter(dueDate);
     }
 
     public long getOverdueDays() {
         // TODO: Nếu không quá hạn (!isOverdue()) trả về 0; ngược lại tính số ngày chênh lệch từ dueDate
         // đến ngày trả thực tế (hoặc ngày hiện tại nếu chưa trả).
-        throw new UnsupportedOperationException("TODO");
+        if (!isOverdue()) return 0;
+        else
+        {
+            if (returnDate == null) return ChronoUnit.DAYS.between(LocalDate.now(), dueDate);
+            else return ChronoUnit.DAYS.between(returnDate, dueDate);
+        }
     }
 
     public double getFineAmount() {
         // TODO: Gọi đa hình document.calculateFine(getOverdueDays()) để tính tiền phạt theo loại tài liệu.
-        throw new UnsupportedOperationException("TODO");
+        return document.calculateFine(getOverdueDays());
     }
 
     public int getLoanId() {

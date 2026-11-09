@@ -15,8 +15,8 @@ import java.util.Map;
 import java.util.Scanner;
 
 public class ConsoleUI {
-    private LibraryService service;
-    private Scanner scanner;
+    private final LibraryService service;
+    private final Scanner scanner;
 
     public ConsoleUI(LibraryService service) {
         this.service = service;

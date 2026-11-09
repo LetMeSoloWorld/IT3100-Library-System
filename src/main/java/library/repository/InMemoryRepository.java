@@ -229,11 +229,8 @@ public class InMemoryRepository implements LibraryRepository {
 
     @Override
     public LoanRecord findLoanById(int loanId) {
-        for (int i = 0; i < loans.size(); i++) {
-            LoanRecord loan = loans.get(i);
-            if (loan != null && loan.getLoanId() == loanId) {
-                return loan;
-            }
+        for (LoanRecord l : loans) {
+            if (l.getLoanId() == loanId) return l;
         }
         return null;
     }

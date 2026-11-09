@@ -4,6 +4,7 @@ package library.repository;
 import library.service.LibraryException;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class SQLiteConnection {
@@ -11,14 +12,22 @@ public class SQLiteConnection {
     private static Connection connection = null;
 
     private SQLiteConnection() {
-        // TODO: Constructor riêng tư để ngăn việc tạo đối tượng từ bên ngoài.
-        throw new UnsupportedOperationException("TODO");
     }
 
     public static Connection getConnection() throws LibraryException {
-        // TODO: Nếu connection đang null hoặc đã đóng thì mở kết nối mới tới DB_URL và gọi initDatabase(connection).
-        // Giữ nguyên kết nối mở suốt phiên làm việc và trả về connection; nếu lỗi SQL thì ném LibraryException.
-        throw new UnsupportedOperationException("TODO");
+        try {
+            if (connection == null || connection.isClosed()) {
+                // Thêm dòng này để ép Java nạp Driver SQLite ngay lập tức
+                Class.forName("org.sqlite.JDBC");
+                connection = DriverManager.getConnection(DB_URL);
+                initDatabase(connection);
+            }
+            return connection;
+        } catch (ClassNotFoundException e) {
+            throw new LibraryException("Chưa nạp thư viện sqlite-jdbc trong Maven (Hãy chuột phải vào pom.xml -> Maven -> Reload project)!", e);
+        } catch (SQLException e) {
+            throw new LibraryException("Không thể kết nối tới CSDL SQLite: " + e.getMessage(), e);
+        }
     }
 
     private static void initDatabase(Connection conn) throws SQLException {
