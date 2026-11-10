@@ -5,7 +5,9 @@ import library.service.LibraryException;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class SQLiteConnection {
     private static final String DB_URL = "jdbc:sqlite:library.sqlite";
@@ -32,12 +34,73 @@ public class SQLiteConnection {
 
     private static void initDatabase(Connection conn) throws SQLException {
         // TODO: Chạy lệnh PRAGMA foreign_keys = ON, tạo 3 bảng (documents, members, loans) bằng CREATE TABLE IF NOT EXISTS,
-        // và kiểm tra nếu bảng documents trống thì INSERT dữ liệu mẫu ban đầu.
-        throw new UnsupportedOperationException("TODO");
+        try(var statement = conn.createStatement()) {
+            statement.execute("PRAGMA foreign_keys=ON;");
+
+            statement.execute("CREATE TABLE IF NOT EXISTS documents("+
+                    "id TEXT PRIMARY KEY, " +
+                    "doc_type TEXT, " +
+                    "title TEXT, " +
+                    "author TEXT, " +
+                    "extra_1 TEXT, " +
+                    "extra_2 TEXT, " +
+                    "total_qty INTEGER, " +
+                    "available_qty INTEGER" +
+                    ");");
+
+            statement.execute("CREATE TABLE IF NOT EXISTS members (" +
+                    "id TEXT PRIMARY KEY, " +
+                    "student_code TEXT, " +
+                    "full_name TEXT, " +
+                    "phone TEXT, " +
+                    "email TEXT, " +
+                    "max_books INTEGER" +
+                    ");");
+
+            statement.execute("CREATE TABLE IF NOT EXISTS loans (" +
+                    "loan_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "member_id TEXT, " +
+                    "document_id TEXT, " +
+                    "borrow_date TEXT, " +
+                    "due_date TEXT, " +
+                    "return_date TEXT, " +
+                    "status TEXT, " +
+                    "FOREIGN KEY(member_id) REFERENCES members(id), " +
+                    "FOREIGN KEY(document_id) REFERENCES documents(id)" +
+                    ");");
+
+            try (ResultSet rs = statement.executeQuery("SELECT COUNT(*) FROM documents;")) {
+                if (rs.next() && rs.getInt(1) == 0) {
+                    statement.execute("INSERT INTO documents VALUES " +
+                            "('B01', 'BOOK', 'Lập trình Hướng đối tượng Java', 'Trịnh Thành Trung', '978-604-1', 'CNTT', 5, 4), " +
+                            "('B02', 'BOOK', 'Cấu trúc dữ liệu và Giải thuật', 'Đỗ Trung Tuấn', '978-604-2', 'CNTT', 3, 3), " +
+                            "('B03', 'BOOK', 'Giải tích 1', 'Nguyễn Đình Trí', '978-604-3', 'Toán học', 6, 6), " +
+                            "('T01', 'THESIS', 'Nghiên cứu hệ thống gợi ý sách', 'Nguyễn Minh Hiếu', 'TS. Lê Văn A', '2025', 2, 1);");
+
+                    statement.execute("INSERT INTO members VALUES " +
+                            "('M01', '20251001', 'Nguyễn Văn An', '0912345678', 'an.nv@sis.hust.edu.vn', 5), " +
+                            "('M02', '20251002', 'Trần Thị Bình', '0923456789', 'binh.tt@sis.hust.edu.vn', 5), " +
+                            "('M03', '20251003', 'Lê Hoàng Cường', '0934567890', 'cuong.lh@sis.hust.edu.vn', 3);");
+
+                    statement.execute("INSERT INTO loans (member_id, document_id, borrow_date, due_date, return_date, status) VALUES " +
+                            "('M01', 'B01', '2026-09-25', '2026-10-09', NULL, 'BORROWED'), " +
+                            "('M02', 'T01', '2026-10-01', '2026-10-08', NULL, 'BORROWED');");
+                }
+            }
+        }
     }
 
     public static void closeConnection() {
         // TODO: Kiểm tra nếu connection khác null thì đóng kết nối khi thoát chương trình.
-        throw new UnsupportedOperationException("TODO");
+        if (connection != null) {
+            try {
+                if (!connection.isClosed()) {
+                    connection.close();
+                }
+            } catch (SQLException ignored) {
+            } finally {
+                connection = null; // Đảm bảo reset lại trạng thái
+            }
+        }
     }
 }
