@@ -33,10 +33,11 @@ public class InMemoryRepository implements LibraryRepository {
                 "9780134685991", "Addison-Wesley", 4, 4
         );
 
+        // Sửa tham số thứ 5 thành int (năm bảo vệ, ví dụ: 2025)
         Thesis thesis1 = new Thesis(
                 "T001", "Ung dung hoc may trong phan loai anh",
-                "Nguyen Van An", "Ky thuat may tinh",
-                "Dai hoc Bach khoa Ha Noi", 2, 1
+                "Nguyen Van An", "TS. Le Van A",
+                2025, 2, 1
         );
 
         documents.add(book1);
@@ -56,24 +57,23 @@ public class InMemoryRepository implements LibraryRepository {
         members.add(member1);
         members.add(member2);
 
+        // Truyền thẳng đối tượng member1, book1, thesis1 và dùng Constant của LoanRecord
         LoanRecord loan1 = new LoanRecord(
-                1, "M001", "B001",
+                nextLoanId++, member1, book1,
                 today.minusDays(5),
                 today.plusDays(9),
-                null, "BORROWED"
+                null, LoanRecord.STATUS_BORROWED
         );
 
         LoanRecord loan2 = new LoanRecord(
-                2, "M002", "T001",
+                nextLoanId++, member2, thesis1,
                 today.minusDays(3),
                 today.plusDays(11),
-                null, "BORROWED"
+                null, LoanRecord.STATUS_BORROWED
         );
 
         loans.add(loan1);
         loans.add(loan2);
-
-        nextLoanId = 3;
     }
 
     @Override
@@ -229,29 +229,26 @@ public class InMemoryRepository implements LibraryRepository {
 
     @Override
     public LoanRecord findLoanById(int loanId) {
-        for (int i = 0; i < loans.size(); i++) {
-            LoanRecord loan = loans.get(i);
-            if (loan != null && loan.getLoanId() == loanId) {
-                return loan;
-            }
+        for (LoanRecord l : loans) {
+            if (l.getLoanId() == loanId) return l;
         }
         return null;
     }
 
     @Override
     public void saveLoanAndDecreaseStock(LoanRecord loan, int newAvailableQty) throws LibraryException {
-        if (loan == null) {
+        if (loan == null || loan.getDocument() == null) {
             throw new LibraryException("Phiếu mượn không hợp lệ.");
         }
 
-        Document doc = findDocumentById(loan.getDocumentId());
+        // Lấy ID thông qua đối tượng Document
+        Document doc = findDocumentById(loan.getDocument().getId());
         if (doc == null) {
-            throw new LibraryException("Không tìm thấy tài liệu cần mượn.");
+            throw new LibraryException("Không tìm thấy tài liệu để cập nhật kho.");
         }
 
         doc.setAvailableQty(newAvailableQty);
-        loan.setLoanId(nextLoanId);
-        nextLoanId++;
+        loan.setLoanId(nextLoanId++);
         loans.add(loan);
     }
 
@@ -268,7 +265,7 @@ public class InMemoryRepository implements LibraryRepository {
         }
 
         loan.setReturnDate(returnDate);
-        loan.setStatus("RETURNED");
+        loan.setStatus(LoanRecord.STATUS_RETURNED);
         doc.setAvailableQty(newAvailableQty);
     }
 }

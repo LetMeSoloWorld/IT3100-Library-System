@@ -1,5 +1,4 @@
-// Mức: Dễ — Chương: 10 — Phụ thuộc: Không có
-package library.service;
+    package library.service;
 
 public class LibraryException extends Exception {
 
