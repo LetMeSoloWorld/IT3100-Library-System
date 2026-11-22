@@ -7,6 +7,7 @@ import library.repository.SQLiteConnection;
 import library.repository.SQLiteRepository;
 import library.service.LibraryService;
 import library.ui.ConsoleUI;
+import library.ui.DocumentScreen;
 /** Điểm khởi chạy chính của ứng dụng.
  * - Mặc định: Sử dụng SQLiteRepository.
  * - Nếu truyền tham số "--in-memory": Sử dụng InMemoryRepository (trên RAM).
@@ -38,8 +39,16 @@ public class Main {
         LibraryService service = new LibraryService(repository);
 
         // Chạy giao diện Console (Từ Tuần 8-11 khi thêm 3 file màn hình JavaFX sẽ gọi khởi chạy tại đây)
-        ConsoleUI consoleUI = new ConsoleUI(service);
-        consoleUI.start();
+
+        boolean useGui = false;
+        if (useGui) {
+            DocumentScreen.setSharedService(service);
+            DocumentScreen.main(args);
+        } else {
+            ConsoleUI consoleUI = new ConsoleUI(service);
+            consoleUI.start();
+        }
+
 
         // Đóng kết nối SQLite an toàn khi người dùng chọn Thoát (0)
         if (!useInMemory) {
