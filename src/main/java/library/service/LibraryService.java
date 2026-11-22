@@ -9,6 +9,8 @@ import library.repository.LibraryRepository;
 import java.util.List;
 import java.util.Map;
 import java.time.LocalDate; //phục vụ cho dueDate ở hàm borrowDocument
+import java.util.ArrayList;
+import java.util.HashMap;
 
 public class LibraryService {
     private LibraryRepository repo;
@@ -201,16 +203,49 @@ public class LibraryService {
 
     public List<LoanRecord> getOverdueLoans() throws LibraryException {
         // TODO: Duyệt danh sách repo.findAllLoans(), lọc và trả về ArrayList chứa các phiếu có isOverdue() == true.
-        throw new UnsupportedOperationException("TODO");
+        List<LoanRecord> overdueList = new ArrayList<>();
+        List<LoanRecord> allLoans = repo.findAllLoans();
+
+        if (allLoans != null) {
+            for (LoanRecord loan : allLoans) {
+                if (loan != null && loan.isOverdue()) {
+                    overdueList.add(loan);
+                }
+            }
+        }
+
+        return overdueList;
     }
 
     public double calculateTotalFines() throws LibraryException {
         // TODO: Duyệt danh sách repo.findAllLoans(), cộng dồn và trả về tổng getFineAmount() của toàn bộ phiếu.
-        throw new UnsupportedOperationException("TODO");
+        double totalFines = 0.0;
+        List<LoanRecord> allLoans = repo.findAllLoans();
+        if (allLoans != null){
+            for (LoanRecord loans : allLoans ) {
+                if (loans != null && loans.isOverdue()) {
+                    totalFines += loans.getFineAmount();
+                }
+            }
+        }
+        return totalFines;
     }
 
     public Map<String, Integer> getBorrowCountByDocument() throws LibraryException {
         // TODO: Sử dụng HashMap để đếm và trả về số lượt mượn của từng tài liệu trong repo.findAllLoans().
-        throw new UnsupportedOperationException("TODO");
+        Map<String, Integer> borrowCountMap = new HashMap<>();
+        List<LoanRecord> allLoans = repo.findAllLoans();
+
+        if (allLoans != null) {
+            for (LoanRecord loan : allLoans) {
+                if (loan != null && loan.getDocument() != null && loan.getDocument().getId() != null) {
+                    String docId = loan.getDocument().getId();
+                    int currentCount = borrowCountMap.getOrDefault(docId, 0);
+                    borrowCountMap.put(docId, currentCount + 1);
+                }
+            }
+        }
+
+        return borrowCountMap;
     }
 }
