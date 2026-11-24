@@ -56,7 +56,7 @@ public abstract class Document {
 
     public void setTitle(String title) {
         // TODO: Cập nhật tên tài liệu (title).
-        throw new UnsupportedOperationException("TODO");
+        this.title = title;
     }
 
     public String getAuthor() {
@@ -76,7 +76,7 @@ public abstract class Document {
 
     public void setTotalQty(int totalQty) {
         // TODO: Cập nhật tổng số lượng nhập kho (totalQty).
-        throw new UnsupportedOperationException("TODO");
+        this.totalQty = totalQty;
     }
 
     public int getAvailableQty() {

@@ -6,6 +6,8 @@ import library.model.LoanRecord;
 import library.model.Member;
 import library.repository.LibraryRepository;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.time.LocalDate; //phục vụ cho dueDate ở hàm borrowDocument
@@ -123,7 +125,7 @@ public class LibraryService {
         // TODO: Kiểm tra độc giả tồn tại, sau đó duyệt repo.findAllLoans() để chặn xóa (ném LibraryException)
         // nếu độc giả này đang có phiếu mượn ở trạng thái "BORROWED"; nếu không có mới gọi repo.deleteMember(memberId).
         if (repo.findMemberById(memberId) == null) {
-            throw new LibraryException("Không tìm thấy độc giả có mã '" + memberId );
+            throw new LibraryException("Không tìm thấy độc giả có mã '" + memberId + "'!");
         }
         List<LoanRecord> allLoans = repo.findAllLoans();
         for (LoanRecord loan : allLoans) {
@@ -150,25 +152,30 @@ public class LibraryService {
         Member member = repo.findMemberById(memberId);
         Document doc = repo.findDocumentById(documentId);
 
-        if (member == null && doc == null) {
-            throw new LibraryException("Độc giả hoặc Tài liệu không tồn tại!");
+        if (member == null) {
+            throw new LibraryException("Không tìm thấy độc giả có mã '" + memberId + "'!");
+        }
+        if (doc == null) {
+            throw new LibraryException("Không tìm thấy tài liệu có mã '" + documentId + "'!");
         }
 
         if (doc.getAvailableQty() <= 0) {
-            throw new LibraryException("Đã hết Tài liệu trong kho!");
+            throw new LibraryException("Đã hết tài liệu trong kho!");
         }
-
         int currentLoans = 0;
-        for (LoanRecord loan: repo.findAllLoans())
-        {
-            if (loan.getBorrower().getId().equals(memberId)) {
-                ++currentLoans;
-                if (loan.isOverdue())
-                    throw new LibraryException("Độc giả đã có Tài liệu quá hạn trả!");
+        for (LoanRecord loan : repo.findAllLoans()) {
+            if (loan.getBorrower() != null
+                    && loan.getBorrower().getId().equalsIgnoreCase(memberId)
+                    && LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus())) {
+                currentLoans++;
+                if (loan.isOverdue()) {
+                    throw new LibraryException("Độc giả đang có tài liệu quá hạn chưa trả!");
+                }
             }
         }
         if (currentLoans >= member.getMaxBooks())
             throw new LibraryException("Độc giả đã đạt giới hạn mượn tối đa!");
+
         LocalDate today = LocalDate.now();
         LocalDate dueDate = today.plusDays(doc.getMaxBorrowDays());
         LoanRecord newLoan = new LoanRecord(0, member, doc, today, dueDate, null, LoanRecord.STATUS_BORROWED);
@@ -185,11 +192,17 @@ public class LibraryService {
         if (loan == null) {
             throw new LibraryException("Phiếu mượn không tồn tại!");
         }
-        if (!loan.getStatus().equals("BORROWED")) {
-            throw new LibraryException("Phiếu mượn đã được hoàn trả!");
+        if (!LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus())) {
+            throw new LibraryException("Phiếu mượn đã được hoàn trả trước đó!");
+        }
+        if (loan.getDocument() == null) {
+            throw new LibraryException("Phiếu mượn không có thông tin tài liệu hợp lệ!");
         }
 
         Document doc = repo.findDocumentById(loan.getDocument().getId());
+        if (doc == null) {
+            throw new LibraryException("Không tìm thấy tài liệu của phiếu mượn này trong kho!");
+        }
         String docId = doc.getId();
 
         LocalDate returnDate = LocalDate.now();
@@ -200,17 +213,31 @@ public class LibraryService {
     }
 
     public List<LoanRecord> getOverdueLoans() throws LibraryException {
-        // TODO: Duyệt danh sách repo.findAllLoans(), lọc và trả về ArrayList chứa các phiếu có isOverdue() == true.
-        throw new UnsupportedOperationException("TODO");
+        List<LoanRecord> overdueLoans = new ArrayList<>();
+        for (LoanRecord loan : repo.findAllLoans()) {
+            if (LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus()) && loan.isOverdue()) {
+                overdueLoans.add(loan);
+            }
+        }
+        return overdueLoans;
     }
 
     public double calculateTotalFines() throws LibraryException {
-        // TODO: Duyệt danh sách repo.findAllLoans(), cộng dồn và trả về tổng getFineAmount() của toàn bộ phiếu.
-        throw new UnsupportedOperationException("TODO");
+        double totalFines = 0.0;
+        for (LoanRecord loan : repo.findAllLoans()) {
+            totalFines += loan.getFineAmount();
+        }
+        return totalFines;
     }
 
     public Map<String, Integer> getBorrowCountByDocument() throws LibraryException {
-        // TODO: Sử dụng HashMap để đếm và trả về số lượt mượn của từng tài liệu trong repo.findAllLoans().
-        throw new UnsupportedOperationException("TODO");
+        Map<String, Integer> borrowCounts = new HashMap<>();
+        for (LoanRecord loan : repo.findAllLoans()) {
+            if (loan.getDocument() != null) {
+                String docKey = loan.getDocument().getId() + " - " + loan.getDocument().getTitle();
+                borrowCounts.put(docKey, borrowCounts.getOrDefault(docKey, 0) + 1);
+            }
+        }
+        return borrowCounts;
     }
 }
