@@ -1,6 +1,10 @@
 // Mức: Khó — Chương: ngoài đề cương (SQLite/JDBC), Chương 7, 8, 10 — Phụ thuộc: SQLiteConnection.java, LibraryRepository.java, Document.java, Book.java, Thesis.java, Member.java, LoanRecord.java, LibraryException.java
 package library.repository;
 
+import library.model.Book;
+import library.model.Thesis;
+import java.sql.PreparedStatement;
+import java.util.ArrayList;
 import library.model.Document;
 import library.model.LoanRecord;
 import library.model.Member;
@@ -14,8 +18,7 @@ import java.util.List;
 public class SQLiteRepository implements LibraryRepository {
 
     public SQLiteRepository() {
-        // TODO: Khởi tạo đối tượng SQLiteRepository.
-        throw new UnsupportedOperationException("TODO");
+        // TODO: Khởi tạo đối tượng SQLiteRepository
     }
 
     // ==================== VÙNG 1: BẢNG DOCUMENTS (TV1) ====================
@@ -23,45 +26,150 @@ public class SQLiteRepository implements LibraryRepository {
     private Document mapRowToDocument(ResultSet rs) throws SQLException {
         // TODO: Đọc các cột từ ResultSet; nếu doc_type là "THESIS" thì tạo đối tượng Thesis,
         // ngược lại tạo đối tượng Book và trả về dưới kiểu lớp cha Document (Upcasting).
-        throw new UnsupportedOperationException("TODO");
+        String id = rs.getString("id");
+        String type = rs.getString("doc_type");
+        String title = rs.getString("title");
+        String author = rs.getString("author");
+        String extra1 = rs.getString("extra_1");
+        String extra2 = rs.getString("extra_2");
+        int totalQty = rs.getInt("total_qty");
+        int availQty = rs.getInt("available_qty");
+
+        if ("THESIS".equalsIgnoreCase(type)) {
+            int year = 2025;
+            try {
+                year = Integer.parseInt(extra2);
+            } catch (NumberFormatException ignored) {
+            }
+            return new Thesis(id, title, author, extra1, year, totalQty, availQty);
+        } else {
+            return new Book(id, title, author, extra1, extra2, totalQty, availQty);
+        }
     }
 
     @Override
     public List<Document> findAllDocuments() throws LibraryException {
         // TODO: Chạy câu lệnh SELECT * FROM documents qua PreparedStatement và trả về danh sách Document.
         // Lưu ý: Không đóng Connection trong try-with-resources, chỉ đóng PreparedStatement và ResultSet.
-        throw new UnsupportedOperationException("TODO");
+        List<Document> list = new ArrayList<>();
+        String sql = "SELECT * FROM documents";
+        // Chỉ đặt PreparedStatement và ResultSet vào try-with-resources để không làm đóng mất kết nối chung
+        try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                list.add(mapRowToDocument(rs));
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi lấy danh sách tài liệu: " + e.getMessage());
+        }
+        return list;
     }
 
     @Override
     public Document findDocumentById(String id) throws LibraryException {
         // TODO: Chạy SELECT ... FROM documents WHERE id = ? qua PreparedStatement và trả về Document tìm được.
-        throw new UnsupportedOperationException("TODO");
+        String sql = "SELECT * FROM documents WHERE id = ?";
+        try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            pstmt.setString(1, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapRowToDocument(rs);
+                }
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi tìm tài liệu theo ID: " + e.getMessage());
+        }
+        return null;
     }
 
     @Override
     public List<Document> searchDocuments(String keyword) throws LibraryException {
         // TODO: Chạy SELECT ... FROM documents WHERE title LIKE ? OR author LIKE ? với tham số "%keyword%".
-        throw new UnsupportedOperationException("TODO");
+        List<Document> list = new ArrayList<>();
+        String sql = "SELECT * FROM documents WHERE title LIKE ? OR author LIKE ?";
+        try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            String searchPattern = "%" + keyword + "%";
+            pstmt.setString(1, searchPattern);
+            pstmt.setString(2, searchPattern);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRowToDocument(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi tìm kiếm tài liệu: " + e.getMessage());
+        }
+        return list;
     }
 
     @Override
     public void saveDocument(Document doc) throws LibraryException {
         // TODO: Chạy INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?, ?) qua PreparedStatement.
         // Dùng instanceof để lấy thêm thông tin riêng của Book (isbn, category) hoặc Thesis (advisor, defenseYear).
-        throw new UnsupportedOperationException("TODO");
+        String sql = "INSERT INTO documents (id, doc_type, title, author, extra_1, extra_2, total_qty, available_qty) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            pstmt.setString(1, doc.getId());
+            pstmt.setString(2, doc.getTypeLabel());
+            pstmt.setString(3, doc.getTitle());
+            pstmt.setString(4, doc.getAuthor());
+            if (doc instanceof Thesis) {
+                Thesis t = (Thesis) doc; // Downcasting
+                pstmt.setString(5, t.getAdvisor());
+                pstmt.setString(6, String.valueOf(t.getDefenseYear()));
+            } else if (doc instanceof Book) {
+                Book b = (Book) doc;
+                pstmt.setString(5, b.getIsbn());
+                pstmt.setString(6, b.getCategory());
+            } else {
+                pstmt.setString(5, "");
+                pstmt.setString(6, "");
+            }
+            pstmt.setInt(7, doc.getTotalQty());
+            pstmt.setInt(8, doc.getAvailableQty());
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi thêm tài liệu mới: " + e.getMessage());
+        }
     }
 
     @Override
     public void updateDocument(Document doc) throws LibraryException {
         // TODO: Chạy UPDATE documents SET ... WHERE id = ? qua PreparedStatement để cập nhật thông tin tài liệu.
-        throw new UnsupportedOperationException("TODO");
+        String sql = "UPDATE documents SET title = ?, author = ?, extra_1 = ?, extra_2 = ?, total_qty = ?, available_qty = ? WHERE id = ?";
+        try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            pstmt.setString(1, doc.getTitle());
+            pstmt.setString(2, doc.getAuthor());
+            if (doc instanceof Thesis) {
+                Thesis t = (Thesis) doc;
+                pstmt.setString(3, t.getAdvisor());
+                pstmt.setString(4, String.valueOf(t.getDefenseYear()));
+            } else if (doc instanceof Book) {
+                Book b = (Book) doc;
+                pstmt.setString(3, b.getIsbn());
+                pstmt.setString(4, b.getCategory());
+            } else {
+                pstmt.setString(3, "");
+                pstmt.setString(4, "");
+            }
+            pstmt.setInt(5, doc.getTotalQty());
+            pstmt.setInt(6, doc.getAvailableQty());
+            pstmt.setString(7, doc.getId());
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi cập nhật tài liệu: " + e.getMessage());
+        }
     }
 
     @Override
     public void deleteDocument(String id) throws LibraryException {
         // TODO: Chạy DELETE FROM documents WHERE id = ? qua PreparedStatement.
-        throw new UnsupportedOperationException("TODO");
+        String sql = "DELETE FROM documents WHERE id = ?";
+        try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            pstmt.setString(1, id);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi xóa tài liệu: " + e.getMessage());
+        }
     }
 
     // ==================== VÙNG 2: BẢNG MEMBERS (TV3) ====================
