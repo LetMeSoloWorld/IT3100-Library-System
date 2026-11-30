@@ -77,9 +77,10 @@ public class DocumentScreen extends Application {
         root.setTop(createMenuBar(root, stage));
 
         stage.setTitle("Hệ thống quản lý thư viện");
-        stage.setScene(new Scene(root, 1100, 720));
+        stage.setScene(new Scene(root, 1100, 640));
         stage.setMinWidth(900);
-        stage.setMinHeight(650);
+        stage.setMinHeight(580);
+        stage.centerOnScreen();
         stage.show();
     }
 
@@ -135,9 +136,9 @@ public class DocumentScreen extends Application {
         HBox actions = createActions();//Tạo các nút Thêm, Sửa, Xóa, Làm mới form. HBox xếp chúng theo chiều ngang.
         statusLabel.setStyle("-fx-text-fill: #1e40af;"); //Đặt màu chữ xanh đậm cho nhãn thông báo trạng thái, chẳng hạn “Thêm tài liệu thành công.”
 
-        VBox content = new VBox(12,
+        VBox content = new VBox(10,
                 heading, createSearchBar(), table, hint, form, actions, statusLabel);
-        content.setPadding(new Insets(20));//đặt khoảng đệm bên trong, giữa mép của content và các thành phần nó chứa.
+        content.setPadding(new Insets(14, 20, 14, 20));
         content.setStyle("-fx-background-color: #f8fafc;");
         VBox.setVgrow(table, Priority.ALWAYS); //cho phép table giãn chiều dọc
 
@@ -171,8 +172,8 @@ public class DocumentScreen extends Application {
 
         GridPane form = new GridPane();
         form.setHgap(12);
-        form.setVgap(10);
-        form.setPadding(new Insets(14));
+        form.setVgap(8);
+        form.setPadding(new Insets(12));
         form.setStyle("-fx-background-color: white; -fx-background-radius: 8;");
         form.addRow(0, new Label("Mã tài liệu"), idField, new Label("Loại tài liệu"), typeBox);
         form.addRow(1, new Label("Tên tài liệu"), titleField, new Label("Tác giả"), authorField);
