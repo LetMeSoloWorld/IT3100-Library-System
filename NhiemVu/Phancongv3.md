@@ -37,7 +37,7 @@
 | **Chặng C: Hoàn thiện Báo cáo & Slide** | **T6 04/12 – T7 05/12** | • Chụp ảnh 3 màn hình bản cuối đưa vào Báo cáo và Slide.<br>• TV1 lắp ghép hoàn chỉnh Báo cáo; TV3 hoàn thiện Slide.<br>• Cả nhóm đọc rà soát tính thống nhất giữa Code – Báo cáo – Slide. |
 | **Chặng D: Record Teams & Chốt điểm** | **CN 06/12 – T2 07/12** | • Chạy nháp và **record video giới thiệu BTL trên kênh MS Teams**.<br>• **Tối T2 (07/12):** Cả nhóm cùng xem và xác nhận bảng đánh giá điểm thành viên để đưa vào Báo cáo. |
 | **Chặng E: Kiểm duyệt & Nộp chính thức** | **T3 08/12 – T4 09/12** | • T3 (08/12): Ngày đệm soát lỗi cuối, xuất PDF, dọn sạch repo Git.<br>• **T4 (09/12):** Nộp đủ 3 đầu mục (Báo cáo Teams, Link Git, Record Teams) trước hạn. |
-| **Hậu 09/12: Nhận xét & Bảo vệ** | **10/12 – 16/12+** | • Chia đều nhận xét nhóm khác và nộp Form trước **14/12**.<br>• In đóng quyển Báo cáo; họp vấn đáp thử nội bộ ngày **14–15/12**.<br>• Bảo vệ offline + nộp quyển từ **16/12**. |
+| **Hậu 09/12: Nhận xét & Bảo vệ** | **10/12 – 16/12+** | • Chia đều nhận xét nhóm khác và nộp Form trước **14/12**.<br>• In A4 2 mặt và dập ghim (không bìa nhựa, không gáy xoắn) quyển báo cáo; họp vấn đáp thử nội bộ ngày **14–15/12**.<br>• Bảo vệ offline + nộp quyển từ **16/12**. |
 
 ---
 
@@ -47,7 +47,7 @@
 
 ### TV1 (Nhóm trưởng) — Tích hợp hệ thống & Chủ biên Báo cáo
 * **Chặng A (28/11 – 01/12):**
-  * [ ] Merge nhánh Vùng 1 (`documents`) vào `master` (đảm bảo không đẩy file `library.sqlite`).
+  * [x] Merge nhánh Vùng 1 (`documents`) vào `master` (đảm bảo không đẩy file `library.sqlite`).
   * [ ] Dựng sẵn 60% khung Báo cáo (Giới thiệu đề tài, Kiến trúc 3 tầng, Phân tích 4 tính chất OOP, Phân công, Khung bảng đánh giá).
   * [ ] Tối 30/11: Review & merge Vùng 3 của TV2 *(nếu TV2 không kịp giao bài, kích hoạt Plan B tiếp quản Vùng 3 ngay trong ngày 01/12 để không tắc cả nhóm)*.
   * [ ] Tối 01/12: Review & merge `MemberScreen` (TV3), bật `useInMemory = false` trong `Main.java` và chủ trì họp nhóm 20 phút chốt danh sách cải thiện Chặng B.
@@ -92,6 +92,7 @@
   * [ ] Vẽ và xuất ảnh nét (PNG/SVG) **2 sơ đồ UML cốt lõi** gửi TV1 đưa vào Báo cáo:
     1. **Class Diagram:** Thể hiện rõ cây kế thừa (`Document` $\leftarrow$ `Book`, `Thesis`; `Person` $\leftarrow$ `Member`), Interface `LibraryRepository` (`InMemoryRepository` / `SQLiteRepository`) và `LibraryService`.
     2. **Use Case Diagram:** Toàn bộ tác vụ của Thủ thư.
+    3. Bắt buộc vẽ/xuất 2 sơ đồ UML trên **nền trắng, chữ đen** để in giấy A4 nhìn rõ nét (tránh chụp màn hình nền tối của IDE).
 * **Chặng B — Hạn: 22h Thứ 5 (03/12):**
   * [ ] Đóng vai trò **UI Lead** cho toàn bộ 3 màn hình (`DocumentScreen`, `MemberScreen`, `LoanScreen`): viết 1 file `style.css` dùng chung (màu nền, bo góc form, màu nút bấm, căn chỉnh bảng thoáng chữ) và nâng cấp khung điều hướng (nếu nhóm chốt chuyển sang Sidebar ở buổi họp 01/12).
   * [ ] Phối hợp test chéo toàn bộ app bản cuối, chụp lại các lỗi giao diện/nghiệp vụ nếu có.
@@ -103,7 +104,7 @@
 ### TV5 — Phần Thiết kế CSDL (Báo cáo) & Đánh bóng `LoanScreen`
 * **Chặng A — Hạn: 22h Thứ 3 (01/12):**
   * [ ] Tinh chỉnh nhẹ `LoanScreen.java`: đặt độ rộng cột hợp lý cho đỡ cắt chữ, định dạng tiền phạt sang `VNĐ`, bổ sung hiển thị thống kê lượt mượn (`getBorrowCountByDocument()`).
-  * [ ] Viết mục **"Thiết kế Cơ sở dữ liệu SQLite"** (khoảng 1.5–2 trang Word/Markdown) gửi TV1 ghép vào Báo cáo, gồm:
+  * [ ] Viết mục **"Thiết kế Cơ sở dữ liệu SQLite"** (khoảng 0.5–0.7 trang Word/Markdown) gửi TV1 ghép vào Báo cáo, gồm:
     * Mô tả cấu trúc 3 bảng (`documents`, `members`, `loans`), khóa chính và khóa ngoại (`PRAGMA foreign_keys = ON`).
     * Giải thích ngắn gọn lý do gộp `Book` và `Thesis` vào chung bảng `documents` (Single Table Inheritance) và cơ chế bảo toàn dữ liệu mẫu ban đầu.
     * Chèn ảnh chụp thực tế 3 bảng trong `library.sqlite` (đã có sẵn trong thư mục `notes/`).
@@ -115,7 +116,7 @@
 
 ### Việc chung cho Cả 5 Thành viên (Hậu 09/12)
 * [ ] **Trước 14/12:** Chia đều danh sách các nhóm khác để nhận xét khách quan, gửi lại cho đại diện nhóm tổng hợp điền Form.
-* [ ] **14/12 – 15/12:** Tham gia đầy đủ buổi **họp vấn đáp thử nội bộ** (bắt buộc bật mic, mỗi người giải thích lại đúng phần code mình phụ trách). Phân công 1 thành viên đi in & đóng quyển Báo cáo.
+* [ ] **14/12 – 15/12:** Tham gia đầy đủ buổi **họp vấn đáp thử nội bộ** (bắt buộc bật mic, mỗi người giải thích lại đúng phần code mình phụ trách). Phân công 1 thành viên đi in A4 2 mặt và dập ghim Báo cáo.
 * [ ] **16/12+:** Có mặt đầy đủ bảo vệ offline và điền phản hồi quá trình học tập.
 
 ---
