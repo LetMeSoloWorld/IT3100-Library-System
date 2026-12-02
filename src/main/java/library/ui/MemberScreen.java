@@ -190,11 +190,20 @@ public class MemberScreen {
 
         dialog.setResultConverter(dialogButton -> {
             if (dialogButton == saveButtonType) {
+                String fullName = txtFullName.getText().trim();
+                if (fullName.isEmpty()) {
+                    showAlert(Alert.AlertType.ERROR, "Dữ liệu không hợp lệ", "Họ và tên độc giả không được để trống!");
+                    return null;
+                }
                 int maxBooks = Member.DEFAULT_MAX_BOOKS;
                 try {
                     String maxText = txtMaxBooks.getText().trim();
                     if (!maxText.isEmpty()) {
                         maxBooks = Integer.parseInt(maxText);
+                    }
+                    if (maxBooks <= 0) {
+                        showAlert(Alert.AlertType.ERROR, "Dữ liệu không hợp lệ", "Hạn mức mượn phải lớn hơn 0!");
+                        return null;
                     }
                 } catch (NumberFormatException e) {
                     showAlert(Alert.AlertType.ERROR, "Dữ liệu không hợp lệ", "Hạn mức mượn phải là số nguyên!");
@@ -203,7 +212,7 @@ public class MemberScreen {
                 return new Member(
                         txtId.getText().trim(),
                         txtStudentCode.getText().trim(),
-                        txtFullName.getText().trim(),
+                        fullName,
                         txtPhone.getText().trim(),
                         txtEmail.getText().trim(),
                         maxBooks
