@@ -1,0 +1,445 @@
+/* ==========================================================================
+   IT3100 LIBRARY SYSTEM - SHARED JAVAFX STYLESHEET
+   Áp dụng đồng bộ cho: Navigation Shell, DocumentScreen, MemberScreen, LoanScreen
+   ========================================================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: #0f172a;
+}
+
+/* ==================== 1. KHUNG ĐIỀU HƯỚNG (NAVIGATION SHELL) ==================== */
+
+.app-shell {
+    -fx-background-color: #f1f5f9;
+}
+
+.nav-sidebar {
+    -fx-background-color: #0f172a;
+    -fx-padding: 20px 14px 16px 14px;
+    -fx-spacing: 8px;
+    -fx-pref-width: 230px;
+    -fx-min-width: 210px;
+}
+
+.nav-brand {
+    -fx-padding: 4px 10px 16px 10px;
+    -fx-border-color: transparent transparent #1e293b transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.nav-brand-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+.nav-brand-subtitle {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: #94a3b8;
+}
+
+.nav-section-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #64748b;
+    -fx-padding: 10px 10px 4px 10px;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-radius: 10px;
+    -fx-text-fill: #cbd5e1;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 11px 14px;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #ffffff;
+}
+
+.nav-button:selected {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: #ffffff;
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.35), 10, 0, 0, 2);
+}
+
+.nav-footer {
+    -fx-padding: 12px 4px 0 4px;
+    -fx-border-color: #1e293b transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+}
+
+.nav-exit-button {
+    -fx-background-color: rgba(239, 68, 68, 0.14);
+    -fx-background-radius: 10px;
+    -fx-border-color: rgba(248, 113, 113, 0.30);
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-text-fill: #fca5a5;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10px 14px;
+    -fx-cursor: hand;
+}
+
+.nav-exit-button:hover {
+    -fx-background-color: #dc2626;
+    -fx-border-color: #dc2626;
+    -fx-text-fill: #ffffff;
+}
+
+.top-header-bar {
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #e2e8f0 transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 12px 24px;
+}
+
+.top-header-breadcrumb {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748b;
+}
+
+.top-header-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+/* ==================== 2. NỀN MÀN HÌNH & TIÊU ĐỀ ==================== */
+
+.screen-root {
+    -fx-background-color: #f8fafc;
+    -fx-padding: 18px 24px;
+    -fx-spacing: 12px;
+}
+
+.page-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e3a8a;
+}
+
+.page-hint {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #64748b;
+}
+
+/* ==================== 3. BO GÓC FORM & Ô NHẬP LIỆU ==================== */
+
+.form-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12px;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-padding: 16px 18px;
+    -fx-hgap: 14px;
+    -fx-vgap: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 12, 0, 0, 3);
+}
+
+.form-card .label {
+    -fx-text-fill: #334155;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+}
+
+.text-field,
+.combo-box,
+.date-picker {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #cbd5e1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #0f172a;
+    -fx-prompt-text-fill: #94a3b8;
+    -fx-padding: 7px 10px;
+}
+
+.combo-box {
+    -fx-padding: 3px 6px;
+}
+
+.date-picker > .text-field {
+    -fx-border-width: 0;
+    -fx-background-color: transparent;
+    -fx-padding: 4px 6px;
+}
+
+.text-field:focused,
+.combo-box:focused,
+.date-picker:focused {
+    -fx-border-color: #2563eb;
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.18), 6, 0, 0, 0);
+}
+
+.text-field:disabled,
+.combo-box:disabled,
+.date-picker:disabled {
+    -fx-background-color: #f1f5f9;
+    -fx-border-color: #e2e8f0;
+    -fx-text-fill: #64748b;
+    -fx-opacity: 0.85;
+}
+
+.search-bar {
+    -fx-spacing: 10px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+/* ==================== 4. MÀU NÚT BẤM (BUTTON SYSTEM) ==================== */
+
+.button {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #cbd5e1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #334155;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 16px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #f1f5f9;
+    -fx-border-color: #94a3b8;
+}
+
+.button:pressed {
+    -fx-background-color: #e2e8f0;
+}
+
+.button:disabled {
+    -fx-opacity: 0.48;
+    -fx-cursor: default;
+}
+
+.btn-primary {
+    -fx-background-color: #2563eb;
+    -fx-border-color: #2563eb;
+    -fx-text-fill: #ffffff;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #1d4ed8;
+    -fx-border-color: #1d4ed8;
+}
+
+.btn-primary:pressed {
+    -fx-background-color: #1e40af;
+    -fx-border-color: #1e40af;
+}
+
+.btn-secondary {
+    -fx-background-color: #0d9488;
+    -fx-border-color: #0d9488;
+    -fx-text-fill: #ffffff;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: #0f766e;
+    -fx-border-color: #0f766e;
+}
+
+.btn-secondary:pressed {
+    -fx-background-color: #115e59;
+    -fx-border-color: #115e59;
+}
+
+.btn-danger {
+    -fx-background-color: #fef2f2;
+    -fx-border-color: #fca5a5;
+    -fx-text-fill: #b91c1c;
+}
+
+.btn-danger:hover {
+    -fx-background-color: #dc2626;
+    -fx-border-color: #dc2626;
+    -fx-text-fill: #ffffff;
+}
+
+.btn-danger:pressed {
+    -fx-background-color: #991b1b;
+    -fx-border-color: #991b1b;
+    -fx-text-fill: #ffffff;
+}
+
+.btn-neutral {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cbd5e1;
+    -fx-text-fill: #334155;
+}
+
+.btn-neutral:hover {
+    -fx-background-color: #f1f5f9;
+    -fx-border-color: #94a3b8;
+}
+
+.actions-bar {
+    -fx-spacing: 10px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+/* ==================== 5. CĂN CHỈNH BẢNG THOÁNG CHỮ (TABLEVIEW) ==================== */
+
+.table-view {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-padding: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 8, 0, 0, 2);
+}
+
+.table-view:focused {
+    -fx-border-color: #93c5fd;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 10px 10px 0 0;
+    -fx-border-color: transparent transparent #e2e8f0 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-size: 40px;
+    -fx-border-color: transparent #e2e8f0 transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #475569;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 10px;
+}
+
+.table-view .column-header.col-center .label {
+    -fx-alignment: CENTER;
+}
+
+.table-view .column-header.col-right .label {
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.table-row-cell {
+    -fx-cell-size: 38px;
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #f1f5f9 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #f8fafc;
+}
+
+.table-row-cell:filled:hover {
+    -fx-background-color: #eff6ff;
+}
+
+.table-row-cell:filled:selected,
+.table-view:focused .table-row-cell:filled:selected {
+    -fx-background-color: #dbeafe;
+}
+
+.table-cell {
+    -fx-padding: 6px 12px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-text-fill: #1e293b;
+    -fx-font-size: 13px;
+    -fx-border-color: transparent;
+}
+
+.table-cell.col-center {
+    -fx-alignment: CENTER;
+}
+
+.table-cell.col-right {
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.table-row-cell:filled:selected .table-cell,
+.table-view:focused .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #1e3a8a;
+    -fx-font-weight: bold;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13px;
+}
+
+/* ==================== 6. THẺ THỐNG KÊ (LOANSCREEN) & THANH TRẠNG THÁI ==================== */
+
+.stats-row {
+    -fx-spacing: 12px;
+}
+
+.stat-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-padding: 12px 16px;
+    -fx-spacing: 4px;
+}
+
+.stat-card-danger {
+    -fx-background-color: #fef2f2;
+    -fx-border-color: #fecaca;
+}
+
+.stat-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #64748b;
+}
+
+.stat-value {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.stat-card-danger .stat-value {
+    -fx-text-fill: #b91c1c;
+}
+
+.status-label {
+    -fx-background-color: #eff6ff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #bfdbfe;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-padding: 8px 12px;
+    -fx-text-fill: #1e40af;
+    -fx-font-weight: bold;
+}
+
+.status-label-error {
+    -fx-background-color: #fef2f2;
+    -fx-border-color: #fecaca;
+    -fx-text-fill: #b91c1c;
+}
