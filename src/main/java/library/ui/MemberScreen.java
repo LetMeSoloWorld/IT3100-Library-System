@@ -138,7 +138,10 @@ public class MemberScreen {
                     loadData.run();
                     showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã xóa độc giả!");
                 } catch (LibraryException e) {
-                    showAlert(Alert.AlertType.ERROR, "Không thể xóa", e.getMessage());
+                    String msg = e.getMessage() != null && e.getMessage().contains("FOREIGN KEY")
+                            ? "Không thể xóa độc giả này vì đã có lịch sử phiếu mượn liên kết trong hệ thống."
+                            : e.getMessage();
+                    showAlert(Alert.AlertType.ERROR, "Không thể xóa", msg);
                 }
             }
         });
