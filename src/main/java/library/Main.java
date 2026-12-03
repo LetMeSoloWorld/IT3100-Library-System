@@ -18,7 +18,7 @@ public class Main {
     public static void main(String[] args) {
         // TODO: Kiểm tra tham số dòng lệnh args để chọn Repository (SQLiteRepository hoặc InMemoryRepository),
         // khởi tạo LibraryService và khởi chạy giao diện chính thức (JavaFX DocumentScreen hoặc ConsoleUI).
-        boolean useInMemory = true;
+        boolean useInMemory = false ;
         for (String arg : args) {
             if ("--in-memory".equalsIgnoreCase(arg)) {
                 useInMemory = true;
@@ -40,7 +40,7 @@ public class Main {
 
         // Chạy giao diện Console (Từ Tuần 8-11 khi thêm 3 file màn hình JavaFX sẽ gọi khởi chạy tại đây)
 
-        boolean useGui = false;
+        boolean useGui = true;
         if (useGui) {
             DocumentScreen.setSharedService(service);
             DocumentScreen.main(args);
