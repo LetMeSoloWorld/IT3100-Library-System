@@ -65,4 +65,6 @@ public interface LibraryRepository {
     // TODO: Thực hiện nguyên tử 2 thao tác: cập nhật trạng thái trả sách (kèm returnDate) và cộng lại tồn kho.
     void markReturnedAndIncreaseStock(int loanId, LocalDate returnDate,
                                       String documentId, int newAvailableQty) throws LibraryException;
+    // TODO: Chữ ký hàm mới để chỉnh thời gian
+    void updateLoanDates(int loanId, LocalDate newBorrowDate, LocalDate newDueDate) throws LibraryException;
 }

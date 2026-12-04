@@ -268,4 +268,14 @@ public class InMemoryRepository implements LibraryRepository {
         loan.setStatus(LoanRecord.STATUS_RETURNED);
         doc.setAvailableQty(newAvailableQty);
     }
+
+    @Override
+    public void updateLoanDates(int loanId, LocalDate newBorrowDate, LocalDate newDueDate) throws LibraryException {
+        LoanRecord loan = findLoanById(loanId);
+        if (loan == null) {
+            throw new LibraryException("Không tìm thấy phiếu mượn #" + loanId + "!");
+        }
+        loan.setBorrowDate(newBorrowDate);
+        loan.setDueDate(newDueDate);
+    }
 }

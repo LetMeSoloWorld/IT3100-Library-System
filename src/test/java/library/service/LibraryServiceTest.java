@@ -213,4 +213,45 @@ public class LibraryServiceTest {
             assertEquals(LoanRecord.STATUS_RETURNED, loan.getStatus());
         }
     }
+
+    // Test tính năng tv1
+    @Test
+    void testSimulateTimeTravelTriggersOverdue() throws LibraryException {
+        LibraryService svc = new LibraryService(new InMemoryRepository());
+        svc.addMember(new Member("TEST_M1", "20259999", "Test User", "0900", "t@hust.edu.vn", 5));
+        svc.addDocument(new Book("TEST_B1", "Clean Code", "Robert Martin", "ISBN-1", "IT", 3, 3));
+
+        svc.borrowDocument("TEST_M1", "TEST_B1");
+        assertEquals(0, svc.getOverdueLoans().size()); // Mới mượn chưa quá hạn
+
+        // Tua thời gian +15 ngày (Sách hạn 14 ngày -> phải quá hạn 1 ngày)
+        int updated = svc.simulateTimeTravel(15);
+        assertTrue(updated >= 1);
+        assertTrue(svc.getOverdueLoans().size() >= 1);
+        assertTrue(svc.calculateTotalFines() > 0);
+    }
+
+    @Test
+    void testReputationDropsBelow80BlocksThesis() throws LibraryException {
+        LibraryService svc = new LibraryService(new InMemoryRepository());
+        svc.addMember(new Member("TEST_M2", "20258888", "Bad User", "0900", "b@hust.edu.vn", 5));
+        svc.addDocument(new Book("TEST_B2", "Book 1", "Author", "ISBN-2", "IT", 5, 5));
+        svc.addDocument(new Thesis("TEST_T1", "AI Thesis", "Student", "Prof A", 2026, 2, 2));
+
+        // Mượn 1 cuốn, tua +15 ngày rồi trả muộn (-15 điểm -> còn 85)
+        LoanRecord l1 = svc.borrowDocument("TEST_M2", "TEST_B2");
+        svc.simulateTimeTravel(15);
+        svc.returnDocument(l1.getLoanId());
+        assertEquals(85, svc.calculateReputationScore("TEST_M2"));
+
+        // Mượn tiếp, tua +15 ngày rồi trả muộn lần 2 (-15 điểm -> còn 70 < 80: Cảnh cáo)
+        LoanRecord l2 = svc.borrowDocument("TEST_M2", "TEST_B2");
+        svc.simulateTimeTravel(15);
+        svc.returnDocument(l2.getLoanId());
+        assertEquals(70, svc.calculateReputationScore("TEST_M2"));
+        assertEquals("Cảnh cáo", svc.getReputationRank(70));
+
+        // Bị cấm mượn Luận văn (Thesis)
+        assertThrows(LibraryException.class, () -> svc.borrowDocument("TEST_M2", "TEST_T1"));
+    }
 }
