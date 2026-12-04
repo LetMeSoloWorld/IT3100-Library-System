@@ -1,8 +1,5 @@
 package library.ui;
 
-public class Icons {
-    package library.ui;
-
 import javafx.scene.Node;
 import javafx.scene.layout.Region;
 import javafx.scene.shape.SVGPath;
@@ -111,4 +108,4 @@ import javafx.scene.shape.SVGPath;
         }
     }
 
-}
+
