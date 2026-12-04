@@ -1,8 +1,5 @@
 package library.ui;
 
-public class DashboardScreen {
-    package library.ui;
-
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -341,5 +338,4 @@ import java.util.Objects;
             }
         }
     }
-
-}
+    
