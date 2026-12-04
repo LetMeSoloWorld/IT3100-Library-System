@@ -4,6 +4,7 @@ package library.service;
 import library.model.Document;
 import library.model.LoanRecord;
 import library.model.Member;
+import library.model.Thesis;
 import library.repository.LibraryRepository;
 
 import java.util.ArrayList;
@@ -173,8 +174,18 @@ public class LibraryService {
                 }
             }
         }
-        if (currentLoans >= member.getMaxBooks())
-            throw new LibraryException("Độc giả đã đạt giới hạn mượn tối đa!");
+        // Kiểm tra điểm tín nhiệm: khóa mượn Luận văn nếu < 80 điểm và áp dụng hạn mức động
+        int reputationScore = calculateReputationScore(memberId);
+        if (reputationScore < 80 && doc instanceof Thesis) {
+            throw new LibraryException("Độc giả '" + member.getFullName()
+                    + "' đang ở mức Cảnh cáo (" + reputationScore + " điểm), bị khóa quyền mượn Luận văn!");
+        }
+
+        int effectiveMaxBooks = getEffectiveMaxBooks(member);
+        if (currentLoans >= effectiveMaxBooks) {
+            throw new LibraryException("Độc giả đã đạt giới hạn mượn tối đa (" + effectiveMaxBooks
+                    + " cuốn, điểm tín nhiệm: " + reputationScore + ")!");
+        }
 
         LocalDate today = LocalDate.now();
         LocalDate dueDate = today.plusDays(doc.getMaxBorrowDays());
@@ -239,5 +250,82 @@ public class LibraryService {
             }
         }
         return borrowCounts;
+    }
+
+    // Tính năng TV1
+
+    /**
+     * Giả lập tua thời gian về tương lai bằng cách lùi ngày mượn và hạn trả của các phiếu đang BORROWED.
+     * Trả về số lượng phiếu mượn đã được cập nhật.
+     */
+    public int simulateTimeTravel(int days) throws LibraryException {
+        if (days <= 0) {
+            throw new LibraryException("Số ngày giả lập phải lớn hơn 0!");
+        }
+        int updatedCount = 0;
+        for (LoanRecord loan : repo.findAllLoans()) {
+            if (LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus())) {
+                LocalDate newBorrowDate = loan.getBorrowDate().minusDays(days);
+                LocalDate newDueDate = loan.getDueDate().minusDays(days);
+                repo.updateLoanDates(loan.getLoanId(), newBorrowDate, newDueDate);
+                updatedCount++;
+            }
+        }
+        return updatedCount;
+    }
+
+    /**
+     * Tính điểm tín nhiệm động từ lịch sử mượn-trả:
+     * - Mặc định: 100 điểm
+     * - Đã trả đúng hạn (returnDate <= dueDate): +5 điểm
+     * - Đã trả trễ (returnDate > dueDate) hoặc đang quá hạn (isOverdue): -15 điểm
+     */
+    public int calculateReputationScore(String memberId) throws LibraryException {
+        int score = 100;
+        for (LoanRecord loan : repo.findAllLoans()) {
+            if (loan.getBorrower() != null && loan.getBorrower().getId().equalsIgnoreCase(memberId)) {
+                if (LoanRecord.STATUS_RETURNED.equalsIgnoreCase(loan.getStatus())) {
+                    if (loan.getReturnDate() != null && loan.getDueDate() != null
+                            && loan.getReturnDate().isAfter(loan.getDueDate())) {
+                        score -= 15;
+                    } else {
+                        score += 5;
+                    }
+                } else if (loan.isOverdue()) {
+                    score -= 15;
+                }
+            }
+        }
+        return Math.max(0, score);
+    }
+
+    /**
+     * Xếp hạng độc giả dựa trên điểm tín nhiệm (dùng hiển thị trên MemberScreen).
+     */
+    public String getReputationRank(int score) {
+        if (score >= 115) {
+            return "Uy tín";
+        }
+        if (score < 80) {
+            return "Cảnh cáo";
+        }
+        return "Bình thường";
+    }
+
+    /**
+     * Hạn mức mượn thực tế theo điểm tín nhiệm:
+     * - >= 115 điểm: nâng lên 7 cuốn
+     * - < 80 điểm: hạ còn 1 cuốn
+     * - Còn lại: giữ nguyên maxBooks của độc giả
+     */
+    public int getEffectiveMaxBooks(Member member) throws LibraryException {
+        int score = calculateReputationScore(member.getId());
+        if (score >= 115) {
+            return 7;
+        }
+        if (score < 80) {
+            return 1;
+        }
+        return member.getMaxBooks();
     }
 }

@@ -546,4 +546,18 @@ public class SQLiteRepository implements LibraryRepository {
             }
         }
     }
+
+    @Override
+    public void updateLoanDates(int loanId, LocalDate newBorrowDate, LocalDate newDueDate) throws LibraryException {
+        String sql = "UPDATE loans SET borrow_date = ?, due_date = ? WHERE loan_id = ?";
+        Connection conn = SQLiteConnection.getConnection();
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newBorrowDate.toString());
+            pstmt.setString(2, newDueDate.toString());
+            pstmt.setInt(3, loanId);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi cập nhật ngày phiếu mượn #" + loanId + ": " + e.getMessage());
+        }
     }
+}
