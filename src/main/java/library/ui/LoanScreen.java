@@ -17,10 +17,17 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
-import library.model.LoanRecord;
+import javafx.stage.FileChooser;
+import library.model.*;
 import library.service.LibraryException;
 import library.service.LibraryService;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 public class LoanScreen {
@@ -47,6 +54,9 @@ public class LoanScreen {
         Button btnReturn = new Button("Trả tài liệu");
         Button btnRefresh = new Button("Làm mới");
         Button btnStats = new Button("Thống kê lượt mượn");
+        Button btnSeedData = new Button("Bơm dữ liệu mẫu");
+        Button btnFastForward15 = new Button("Tua +15 ngày");
+        Button btnExportCsv = new Button("Xuất CSV");
 
         HBox formBox = new HBox(10,
                 new Label("Độc giả:"), txtMemberId,
@@ -186,6 +196,117 @@ public class LoanScreen {
             }
         });
 
+        // Sự kiện Bơm dữ liệu mẫu
+        btnSeedData.setOnAction(e -> {
+            if (service == null) return;
+            int addedMembers = 0;
+            int addedDocs = 0;
+            int createdLoans = 0;
+
+            Member[] sampleMembers = {
+                    new Member("M01", "20230001", "Nguyen Van An", "0901000001", "an.nv@sis.hust.edu.vn", 3),
+                    new Member("M02", "20230002", "Tran Thi Binh", "0901000002", "binh.tt@sis.hust.edu.vn", 3),
+                    new Member("M03", "20230003", "Le Minh Cuong", "0901000003", "cuong.lm@sis.hust.edu.vn", 2)
+            };
+            for (Member m : sampleMembers) {
+                try {
+                    service.addMember(m);
+                    addedMembers++;
+                } catch (LibraryException ignored) {
+                }
+            }
+
+            Document[] sampleDocs = {
+                    new Book("B01", "Lập trình Hướng đối tượng Java", "Trịnh Thành Trung", "978-604-1", "CNTT", 5, 4),
+                    new Book("B02", "Cấu trúc dữ liệu và Giải thuật", "Đỗ Trung Tuấn", "978-604-2", "CNTT", 3, 3),
+                    new Book("B03", "Giải tích 1", "Nguyễn Đình Trí", "978-604-3", "Toán học", 6, 6),
+                    new Thesis("T01", "Nghiên cứu hệ thống gợi ý sách", "Nguyễn Minh Hiếu", "TS. Lê Văn A", 2025, 2, 1),
+            };
+            for (Document d : sampleDocs) {
+                try {
+                    service.addDocument(d);
+                    addedDocs++;
+                } catch (LibraryException ignored) {
+                }
+            }
+
+            String[][] sampleLoans = {
+                    {"M01", "B01"},
+                    {"M02", "B02"}
+            };
+            for (String[] pair : sampleLoans) {
+                try {
+                    service.borrowDocument(pair[0], pair[1]);
+                    createdLoans++;
+                } catch (LibraryException ignored) {
+                }
+            }
+
+            reloadData.run();
+            showAlert(Alert.AlertType.INFORMATION, "Dữ liệu mẫu",
+                    "Đã thêm " + addedMembers + " độc giả, " + addedDocs + " tài liệu, " + createdLoans + " phiếu mượn mẫu.");
+        });
+
+        // Sự kiện Tua nhanh +15 ngày
+        btnFastForward15.setOnAction(e -> {
+            try {
+                if (service == null) return;
+                int updatedCount = 0;
+                for (LoanRecord loan : service.getAllLoans()) {
+                    if (loan != null
+                            && LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus())
+                            && loan.getDueDate() != null) {
+                        loan.setDueDate(loan.getDueDate().minusDays(15));
+                        updatedCount++;
+                    }
+                }
+                reloadData.run();
+                showAlert(Alert.AlertType.INFORMATION, "Tua thời gian (+15 ngày)",
+                        "Đã lùi hạn trả thêm 15 ngày cho " + updatedCount + " phiếu đang mượn.");
+            } catch (LibraryException ex) {
+                showAlert(Alert.AlertType.ERROR, "Lỗi tua ngày", ex.getMessage());
+            }
+        });
+
+        // Sự kiện Xuất CSV
+        btnExportCsv.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Lưu danh sách phiếu mượn (CSV)");
+            fileChooser.setInitialFileName("loans_export.csv");
+            fileChooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("CSV Files (*.csv)", "*.csv")
+            );
+
+            File file = fileChooser.showSaveDialog(root.getScene() != null ? root.getScene().getWindow() : null);
+            if (file == null) return;
+
+            try (BufferedWriter writer = new BufferedWriter(
+                    new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
+                writer.write("\uFEFF");
+                writer.write("MaPhieu,MaDocGia,TenDocGia,MaTaiLieu,TenTaiLieu,TrangThai,TienPhat\n");
+
+                for (LoanRecord r : loanItems) {
+                    if (r == null) continue;
+                    String loanId = String.valueOf(r.getLoanId());
+                    String memberId = r.getBorrower() != null ? safeCsv(r.getBorrower().getId()) : "";
+                    String memberName = r.getBorrower() != null ? safeCsv(r.getBorrower().getFullName()) : "";
+                    String docId = r.getDocument() != null ? safeCsv(r.getDocument().getId()) : "";
+                    String docTitle = r.getDocument() != null ? safeCsv(r.getDocument().getTitle()) : "";
+                    String status = safeCsv(r.getStatus());
+                    String fine = String.valueOf(r.getFineAmount());
+
+                    writer.write(loanId + "," + memberId + "," + memberName + ","
+                            + docId + "," + docTitle + "," + status + "," + fine + "\n");
+                }
+
+                writer.flush();
+                showAlert(Alert.AlertType.INFORMATION, "Xuất CSV thành công",
+                        "Đã lưu file tại:\n" + file.getAbsolutePath());
+            } catch (IOException ex) {
+                showAlert(Alert.AlertType.ERROR, "Lỗi xuất CSV", "Không thể ghi file: " + ex.getMessage());
+            }
+        });
+
         reloadData.run();
 
         root.setTop(new VBox(formBox));
@@ -193,6 +314,7 @@ public class LoanScreen {
         root.setBottom(statsBox);
         return root;
     }
+
 
     private String formatVnd(double amount) {
         return String.format("%,.0f VNĐ", amount);
@@ -204,5 +326,11 @@ public class LoanScreen {
         alert.setHeaderText(null);
         alert.setContentText(content);
         alert.showAndWait();
+    }
+
+    private String safeCsv(String value) {
+        if (value == null) return "";
+        String escaped = value.replace("\"", "\"\"");
+        return "\"" + escaped + "\"";
     }
 }
