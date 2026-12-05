@@ -142,6 +142,8 @@ public class MemberScreen {
         Runnable loadData = () -> {
             try {
                 memberList.setAll(service.getAllMembers());
+                table.refresh();
+                // nếu đổi sang nguồn dữ liệu tái dùng tham chiếu Member cũ, 2 cột tính động (colScore, colRank) có thể không tự tính lại khi bấm Làm mới.
             } catch (LibraryException e) {
                 showAlert(Alert.AlertType.ERROR, "Lỗi tải dữ liệu", e.getMessage());
             }
@@ -263,14 +265,15 @@ public class MemberScreen {
         TextField txtMaxBooks = new TextField(String.valueOf(Member.DEFAULT_MAX_BOOKS));
 
         if (existingMember != null) {
-            txtId.setText(existingMember.getId());
+            txtId.setText(existingMember.getId() != null ? existingMember.getId() : "");
             txtId.setDisable(true);
-            txtStudentCode.setText(existingMember.getStudentCode());
-            txtFullName.setText(existingMember.getFullName());
-            txtPhone.setText(existingMember.getPhone());
-            txtEmail.setText(existingMember.getEmail());
+            txtStudentCode.setText(existingMember.getStudentCode() != null ? existingMember.getStudentCode() : "");
+            txtFullName.setText(existingMember.getFullName() != null ? existingMember.getFullName() : "");
+            txtPhone.setText(existingMember.getPhone() != null ? existingMember.getPhone() : "");
+            txtEmail.setText(existingMember.getEmail() != null ? existingMember.getEmail() : "");
             txtMaxBooks.setText(String.valueOf(existingMember.getMaxBooks()));
-        }
+        } // nếu một độc giả trong SQLite có cột tùy chọn (studentCode, phone, email) bị NULL, gọi txtPhone.setText(null) rồi bấm Lưu ngay mà không gõ lại
+        // có thể làm txtPhone.getText().trim() ném NullPointerException.
 
         grid.addRow(0, new Label("Mã thẻ (*):"), txtId);
         grid.addRow(1, new Label("MSSV:"), txtStudentCode);
