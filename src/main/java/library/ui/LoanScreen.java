@@ -1,7 +1,7 @@
 // Mức: Khó — Chương: 11 — Phụ thuộc: LibraryService.java, LoanRecord.java, LibraryException.java
 package library.ui;
 
-import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
@@ -9,22 +9,32 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import library.model.LoanRecord;
 import library.service.LibraryException;
 import library.service.LibraryService;
 
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 public class LoanScreen {
+    private static final String FILTER_ALL = "ALL";
+    private static final String FILTER_BORROWED = "BORROWED";
+    private static final String FILTER_OVERDUE = "OVERDUE";
+    private static final String FILTER_RETURNED = "RETURNED";
+
     private final LibraryService service;
+    private String currentFilter = FILTER_ALL;
 
     public LoanScreen(LibraryService service) {
         this.service = service;
@@ -32,177 +42,285 @@ public class LoanScreen {
 
     public Pane createContent() {
         BorderPane root = new BorderPane();
-        root.setPadding(new Insets(15));
+        root.setPadding(new Insets(18));
+        root.getStyleClass().add("content-pane");
 
-        // 1. Thanh nhập liệu và nút thao tác (đồng bộ phong cách với MemberScreen)
+        Label heading = new Label("QUẢN LÝ MƯỢN / TRẢ TÀI LIỆU");
+        heading.getStyleClass().add("page-title");
+
+        Label subtitle = new Label("Lập phiếu mượn, tiếp nhận trả sách và theo dõi các phiếu quá hạn (OVERDUE)");
+        subtitle.getStyleClass().add("page-subtitle");
+
+        // 1. Form mượn tài liệu và nút trả tài liệu
         TextField txtMemberId = new TextField();
-        txtMemberId.setPromptText("Nhập mã độc giả (VD: M01)");
-        txtMemberId.setPrefWidth(180);
+        txtMemberId.setPromptText("Mã độc giả (VD: M001)");
+        txtMemberId.setPrefWidth(170);
 
         TextField txtDocumentId = new TextField();
-        txtDocumentId.setPromptText("Nhập mã tài liệu (VD: B01)");
-        txtDocumentId.setPrefWidth(180);
+        txtDocumentId.setPromptText("Mã tài liệu (VD: B001)");
+        txtDocumentId.setPrefWidth(170);
 
         Button btnBorrow = new Button("Mượn tài liệu");
+        btnBorrow.getStyleClass().add("btn-primary");
+
         Button btnReturn = new Button("Trả tài liệu");
+        btnReturn.getStyleClass().add("btn-success");
+
         Button btnRefresh = new Button("Làm mới");
-        Button btnStats = new Button("Thống kê lượt mượn");
+        btnRefresh.setGraphic(Icons.refresh(14));
 
         HBox formBox = new HBox(10,
                 new Label("Độc giả:"), txtMemberId,
                 new Label("Tài liệu:"), txtDocumentId,
-                btnBorrow, btnReturn, btnRefresh, btnStats);
+                btnBorrow, btnReturn, btnRefresh);
         formBox.setAlignment(Pos.CENTER_LEFT);
-        formBox.setPadding(new Insets(0, 0, 15, 0));
+        formBox.setPadding(new Insets(12));
+        formBox.getStyleClass().add("card");
 
-        // 2. Bảng danh sách phiếu mượn (Tách 5 cột rõ ràng, không dùng toString() gây lặp)
+        // Bộ lọc nhanh trạng thái phiếu mượn
+        Button btnFilterAll = new Button("Tất cả");
+        Button btnFilterBorrowed = new Button("Đang mượn");
+        Button btnFilterOverdue = new Button("Quá hạn (OVERDUE)");
+        Button btnFilterReturned = new Button("Đã trả");
+        List<Button> filterButtons = List.of(btnFilterAll, btnFilterBorrowed, btnFilterOverdue, btnFilterReturned);
+        for (Button btn : filterButtons) {
+            btn.getStyleClass().add("filter-pill");
+        }
+        btnFilterAll.getStyleClass().add("filter-pill-active");
+
+        HBox filterBox = new HBox(8, new Label("Lọc trạng thái:"), btnFilterAll, btnFilterBorrowed, btnFilterOverdue, btnFilterReturned);
+        filterBox.setAlignment(Pos.CENTER_LEFT);
+
+        // 2. Bảng danh sách phiếu mượn
         TableView<LoanRecord> tableView = new TableView<>();
         ObservableList<LoanRecord> loanItems = FXCollections.observableArrayList();
         tableView.setItems(loanItems);
-        tableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tableView.setPlaceholder(new Label("Chưa có phiếu mượn nào."));
+        tableView.setPlaceholder(new Label("Chưa có phiếu mượn nào phù hợp."));
+        tableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-        TableColumn<LoanRecord, String> colId = new TableColumn<>("Mã phiếu");
-        colId.setCellValueFactory(cell -> new SimpleStringProperty(
-                cell.getValue() != null ? "#" + cell.getValue().getLoanId() : ""
-        ));
+        // Tô đỏ toàn bộ dòng nếu phiếu đang mượn bị quá hạn (OVERDUE)
+        tableView.setRowFactory(tv -> new TableRow<>() {
+            @Override
+            protected void updateItem(LoanRecord item, boolean empty) {
+                super.updateItem(item, empty);
+                getStyleClass().remove("overdue-row");
+                if (!empty && item != null && isActiveOverdue(item)) {
+                    getStyleClass().add("overdue-row");
+                }
+            }
+        });
+
+        TableColumn<LoanRecord, Integer> colLoanId = new TableColumn<>("Mã phiếu");
+        colLoanId.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getLoanId()));
+        colLoanId.setPrefWidth(75);
 
         TableColumn<LoanRecord, String> colMember = new TableColumn<>("Độc giả");
-        colMember.setCellValueFactory(cell -> {
-            LoanRecord r = cell.getValue();
-            if (r == null || r.getBorrower() == null) return new SimpleStringProperty("");
-            return new SimpleStringProperty(r.getBorrower().getFullName() + " (" + r.getBorrower().getId() + ")");
-        });
+        colMember.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(
+                c.getValue().getBorrower() != null
+                        ? c.getValue().getBorrower().getFullName() + " (" + c.getValue().getBorrower().getId() + ")"
+                        : "N/A"));
+        colMember.setPrefWidth(175);
 
-        TableColumn<LoanRecord, String> colDocument = new TableColumn<>("Tài liệu mượn");
-        colDocument.setCellValueFactory(cell -> {
-            LoanRecord r = cell.getValue();
-            if (r == null || r.getDocument() == null) return new SimpleStringProperty("");
-            return new SimpleStringProperty("[" + r.getDocument().getId() + "] " + r.getDocument().getTitle());
-        });
+        TableColumn<LoanRecord, String> colDoc = new TableColumn<>("Tài liệu");
+        colDoc.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(
+                c.getValue().getDocument() != null
+                        ? c.getValue().getDocument().getId() + " - " + c.getValue().getDocument().getTitle()
+                        : "N/A"));
+        colDoc.setPrefWidth(210);
+
+        TableColumn<LoanRecord, String> colBorrowDate = new TableColumn<>("Ngày mượn");
+        colBorrowDate.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(
+                c.getValue().getBorrowDate() != null ? c.getValue().getBorrowDate().toString() : "N/A"));
+        colBorrowDate.setPrefWidth(95);
+
+        TableColumn<LoanRecord, String> colDueDate = new TableColumn<>("Hạn trả");
+        colDueDate.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(
+                c.getValue().getDueDate() != null ? c.getValue().getDueDate().toString() : "N/A"));
+        colDueDate.setPrefWidth(95);
+
+        TableColumn<LoanRecord, String> colReturnDate = new TableColumn<>("Ngày trả");
+        colReturnDate.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(
+                c.getValue().getReturnDate() != null ? c.getValue().getReturnDate().toString() : "-"));
+        colReturnDate.setPrefWidth(95);
 
         TableColumn<LoanRecord, String> colStatus = new TableColumn<>("Trạng thái");
-        colStatus.setCellValueFactory(cell -> new SimpleStringProperty(
-                cell.getValue() != null && cell.getValue().getStatus() != null
-                        ? cell.getValue().getStatus() : ""
-        ));
+        colStatus.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(resolveDisplayStatus(c.getValue())));
+        colStatus.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String status, boolean empty) {
+                super.updateItem(status, empty);
+                if (empty || status == null) {
+                    setGraphic(null);
+                    setText(null);
+                } else {
+                    Label badge = new Label(status);
+                    badge.getStyleClass().add("status-badge");
+                    if ("OVERDUE".equals(status)) {
+                        badge.getStyleClass().add("status-badge-overdue");
+                    } else if (LoanRecord.STATUS_RETURNED.equalsIgnoreCase(status)) {
+                        badge.getStyleClass().add("status-badge-returned");
+                    } else {
+                        badge.getStyleClass().add("status-badge-borrowed");
+                    }
+                    setGraphic(badge);
+                    setText(null);
+                }
+            }
+        });
+        colStatus.setPrefWidth(105);
 
         TableColumn<LoanRecord, String> colFine = new TableColumn<>("Tiền phạt");
-        colFine.setCellValueFactory(cell -> new SimpleStringProperty(
-                formatVnd(cell.getValue() != null ? cell.getValue().getFineAmount() : 0)
+        colFine.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(
+                String.format("%,.0f VNĐ", c.getValue().getFineAmount())));
+        colFine.setPrefWidth(110);
+
+        tableView.getColumns().setAll(List.of(
+                colLoanId, colMember, colDoc, colBorrowDate, colDueDate, colReturnDate, colStatus, colFine
         ));
 
-        tableView.getColumns().addAll(colId, colMember, colDocument, colStatus, colFine);
+        // 3. Khu vực hiển thị thống kê quá hạn & tổng tiền phạt
+        Label lblTotalCount = new Label("Tổng số phiếu: 0");
+        lblTotalCount.getStyleClass().add("status-label");
 
-        // 3. Thanh thống kê phía dưới
-        Label lblOverdueCount = new Label("Số phiếu quá hạn: 0");
+        Label lblOverdueCount = new Label("Số phiếu quá hạn (OVERDUE): 0");
+        lblOverdueCount.getStyleClass().add("kpi-value-danger");
+        lblOverdueCount.setStyle("-fx-font-weight: bold;");
+
         Label lblTotalFines = new Label("Tổng tiền phạt: 0 VNĐ");
-        HBox statsBox = new HBox(25, lblOverdueCount, lblTotalFines);
-        statsBox.setPadding(new Insets(12, 0, 0, 0));
+        lblTotalFines.setStyle("-fx-font-weight: bold;");
 
+        Region statsSpacer = new Region();
+        HBox.setHgrow(statsSpacer, Priority.ALWAYS);
+
+        HBox statsBox = new HBox(18, lblTotalCount, lblOverdueCount, statsSpacer, lblTotalFines);
+        statsBox.setAlignment(Pos.CENTER_LEFT);
+        statsBox.setPadding(new Insets(10, 14, 10, 14));
+        statsBox.getStyleClass().add("card");
+
+        // Hàm nội bộ cập nhật bảng và thống kê
         Runnable reloadData = () -> {
             try {
                 if (service != null) {
-                    loanItems.setAll(service.getAllLoans());
+                    List<LoanRecord> allLoans = service.getAllLoans();
+                    List<LoanRecord> filtered = applyFilter(allLoans, currentFilter);
+                    loanItems.setAll(filtered);
+                    tableView.refresh();
+
                     int overdueCount = service.getOverdueLoans().size();
                     double totalFines = service.calculateTotalFines();
-                    lblOverdueCount.setText("Số phiếu quá hạn: " + overdueCount);
-                    lblTotalFines.setText("Tổng tiền phạt: " + formatVnd(totalFines));
+                    lblTotalCount.setText("Hiển thị " + filtered.size() + " / " + allLoans.size() + " phiếu mượn");
+                    lblOverdueCount.setText("Quá hạn (OVERDUE): " + overdueCount + " phiếu");
+                    lblTotalFines.setText(String.format("Tổng tiền phạt: %,.0f VNĐ", totalFines));
                 }
             } catch (LibraryException ex) {
                 showAlert(Alert.AlertType.ERROR, "Lỗi tải dữ liệu", ex.getMessage());
             }
         };
 
-        // Sự kiện Mượn tài liệu
+        btnFilterAll.setOnAction(e -> selectFilter(FILTER_ALL, btnFilterAll, filterButtons, reloadData));
+        btnFilterBorrowed.setOnAction(e -> selectFilter(FILTER_BORROWED, btnFilterBorrowed, filterButtons, reloadData));
+        btnFilterOverdue.setOnAction(e -> selectFilter(FILTER_OVERDUE, btnFilterOverdue, filterButtons, reloadData));
+        btnFilterReturned.setOnAction(e -> selectFilter(FILTER_RETURNED, btnFilterReturned, filterButtons, reloadData));
+
+        // Sự kiện nút Mượn tài liệu
         btnBorrow.setOnAction(e -> {
-            String memberId = txtMemberId.getText().trim();
-            String docId = txtDocumentId.getText().trim();
-            if (memberId.isEmpty() || docId.isEmpty()) {
-                showAlert(Alert.AlertType.WARNING, "Thiếu thông tin", "Vui lòng nhập đầy đủ Mã độc giả và Mã tài liệu!");
-                return;
-            }
             try {
+                String memberId = txtMemberId.getText().trim();
+                String docId = txtDocumentId.getText().trim();
                 service.borrowDocument(memberId, docId);
                 txtMemberId.clear();
                 txtDocumentId.clear();
                 reloadData.run();
                 showAlert(Alert.AlertType.INFORMATION, "Thành công", "Mượn tài liệu thành công!");
             } catch (LibraryException ex) {
-                showAlert(Alert.AlertType.ERROR, "Không thể mượn", ex.getMessage());
+                showAlert(Alert.AlertType.ERROR, "Không thể mượn tài liệu", ex.getMessage());
             }
         });
 
-        // Sự kiện Trả tài liệu
+        // Sự kiện nút Trả tài liệu (dựa trên dòng đang chọn ở TableView)
         btnReturn.setOnAction(e -> {
             LoanRecord selected = tableView.getSelectionModel().getSelectedItem();
             if (selected == null) {
-                showAlert(Alert.AlertType.WARNING, "Chưa chọn phiếu", "Vui lòng chọn một phiếu mượn trên bảng để trả!");
+                showAlert(Alert.AlertType.WARNING, "Chưa chọn phiếu", "Vui lòng chọn một phiếu mượn trên bảng!");
                 return;
             }
             try {
                 double fine = service.returnDocument(selected.getLoanId());
                 reloadData.run();
-                showAlert(Alert.AlertType.INFORMATION, "Thành công",
-                        "Trả tài liệu thành công! Tiền phạt phiếu này: " + formatVnd(fine));
+                String msg = fine > 0
+                        ? String.format("Trả tài liệu thành công!\nTiền phạt quá hạn: %,.0f VNĐ", fine)
+                        : "Trả tài liệu thành công! Không phát sinh tiền phạt.";
+                showAlert(Alert.AlertType.INFORMATION, "Trả tài liệu", msg);
             } catch (LibraryException ex) {
-                showAlert(Alert.AlertType.ERROR, "Không thể trả", ex.getMessage());
+                showAlert(Alert.AlertType.ERROR, "Không thể trả tài liệu", ex.getMessage());
             }
         });
 
-        btnRefresh.setOnAction(e -> {
-            txtMemberId.clear();
-            txtDocumentId.clear();
-            reloadData.run();
-        });
-
-        // Sự kiện Thống kê lượt mượn (HashMap)
-        btnStats.setOnAction(e -> {
-            try {
-                Map<String, Integer> stats = service.getBorrowCountByDocument();
-                StringBuilder sb = new StringBuilder();
-                if (stats.isEmpty()) {
-                    sb.append("Chưa có dữ liệu lượt mượn nào.");
-                } else {
-                    stats.entrySet().stream()
-                            .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
-                            .forEach(entry -> sb.append(entry.getKey())
-                                    .append(": ")
-                                    .append(entry.getValue())
-                                    .append(" lượt\n"));
-                }
-                TextArea area = new TextArea(sb.toString());
-                area.setEditable(false);
-                area.setWrapText(true);
-                area.setPrefSize(460, 220);
-
-                Alert dialog = new Alert(Alert.AlertType.INFORMATION);
-                dialog.setTitle("Thống kê lượt mượn theo tài liệu");
-                dialog.setHeaderText("Tổng số đầu tài liệu đã được mượn: " + stats.size());
-                dialog.getDialogPane().setContent(area);
-                dialog.showAndWait();
-            } catch (LibraryException ex) {
-                showAlert(Alert.AlertType.ERROR, "Lỗi thống kê", ex.getMessage());
-            }
-        });
+        btnRefresh.setOnAction(e -> reloadData.run());
 
         reloadData.run();
 
-        root.setTop(new VBox(formBox));
+        VBox topContainer = new VBox(10, heading, subtitle, formBox, filterBox);
+        topContainer.setPadding(new Insets(0, 0, 10, 0));
+
+        VBox bottomContainer = new VBox(statsBox);
+        bottomContainer.setPadding(new Insets(10, 0, 0, 0));
+
+        root.setTop(topContainer);
         root.setCenter(tableView);
-        root.setBottom(statsBox);
+        root.setBottom(bottomContainer);
+
         return root;
     }
 
-    private String formatVnd(double amount) {
-        return String.format("%,.0f VNĐ", amount);
+    private void selectFilter(String filter, Button activeBtn, List<Button> allButtons, Runnable reloadData) {
+        currentFilter = filter;
+        for (Button btn : allButtons) {
+            btn.getStyleClass().remove("filter-pill-active");
+        }
+        activeBtn.getStyleClass().add("filter-pill-active");
+        reloadData.run();
     }
 
-    private void showAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
+    private List<LoanRecord> applyFilter(List<LoanRecord> allLoans, String filter) {
+        if (FILTER_ALL.equals(filter)) {
+            return allLoans;
+        }
+        List<LoanRecord> result = new ArrayList<>();
+        for (LoanRecord loan : allLoans) {
+            if (FILTER_OVERDUE.equals(filter) && isActiveOverdue(loan)) {
+                result.add(loan);
+            } else if (FILTER_BORROWED.equals(filter)
+                    && LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus())) {
+                result.add(loan);
+            } else if (FILTER_RETURNED.equals(filter)
+                    && LoanRecord.STATUS_RETURNED.equalsIgnoreCase(loan.getStatus())) {
+                result.add(loan);
+            }
+        }
+        return result;
+    }
+
+    private boolean isActiveOverdue(LoanRecord loan) {
+        return loan != null
+                && LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus())
+                && loan.isOverdue();
+    }
+
+    private String resolveDisplayStatus(LoanRecord loan) {
+        if (loan == null || loan.getStatus() == null) {
+            return "N/A";
+        }
+        if (isActiveOverdue(loan)) {
+            return "OVERDUE";
+        }
+        return loan.getStatus();
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type, message);
         alert.setTitle(title);
         alert.setHeaderText(null);
-        alert.setContentText(content);
         alert.showAndWait();
     }
 }

@@ -11,18 +11,24 @@ import library.ui.DocumentScreen;
 /** Điểm khởi chạy chính của ứng dụng.
  * - Mặc định: Sử dụng SQLiteRepository.
  * - Nếu truyền tham số "--in-memory": Sử dụng InMemoryRepository (trên RAM).
-        * Chương áp dụng: Chương 1, 4 (Khởi tạo đối tượng), Chương 8 (Upcasting với LibraryRepository).
-        * Phụ trách: TV1 (Nhóm trưởng)
-*/
+ * Chương áp dụng: Chương 1, 4 (Khởi tạo đối tượng), Chương 8 (Upcasting với LibraryRepository).
+ * Phụ trách: TV1 (Nhóm trưởng)
+ */
 public class Main {
     public static void main(String[] args) {
         // TODO: Kiểm tra tham số dòng lệnh args để chọn Repository (SQLiteRepository hoặc InMemoryRepository),
         // khởi tạo LibraryService và khởi chạy giao diện chính thức (JavaFX DocumentScreen hoặc ConsoleUI).
-        boolean useInMemory = false ;
+        boolean useInMemory = true;
+        boolean useGui = true;
         for (String arg : args) {
             if ("--in-memory".equalsIgnoreCase(arg)) {
                 useInMemory = true;
-                break;
+            } else if ("--sqlite".equalsIgnoreCase(arg)) {
+                useInMemory = false;
+            } else if ("--console".equalsIgnoreCase(arg)) {
+                useGui = false;
+            } else if ("--gui".equalsIgnoreCase(arg)) {
+                useGui = true;
             }
         }
 
@@ -38,9 +44,7 @@ public class Main {
 
         LibraryService service = new LibraryService(repository);
 
-        // Chạy giao diện Console (Từ Tuần 8-11 khi thêm 3 file màn hình JavaFX sẽ gọi khởi chạy tại đây)
-
-        boolean useGui = true;
+        // Chạy giao diện JavaFX (truyền --console nếu muốn chạy ConsoleUI)
         if (useGui) {
             DocumentScreen.setSharedService(service);
             DocumentScreen.main(args);
