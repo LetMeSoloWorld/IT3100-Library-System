@@ -1,6 +1,8 @@
 // Mức: Vừa — Chương: 11 — Phụ thuộc: LibraryService.java, Member.java, LibraryException.java
 package library.ui;
 
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
@@ -11,6 +13,7 @@ import javafx.scene.layout.*;
 import library.model.Member;
 import library.service.LibraryException;
 import library.service.LibraryService;
+
 import java.util.Optional;
 
 public class MemberScreen {
@@ -26,11 +29,13 @@ public class MemberScreen {
         // ô tìm kiếm và các nút Thêm, Sửa, Xóa độc giả (bắt LibraryException hiển thị lên Alert).
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(15));
-        ObservableList<Member> memberList = FXCollections.observableArrayList();
 
+        // 1. Tạo danh sách quan sát được (ObservableList) làm nguồn dữ liệu cho TableView
+        ObservableList<Member> memberList = FXCollections.observableArrayList();
         TableView<Member> table = new TableView<>(memberList);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
+        // 2. Khởi tạo các cột dữ liệu cơ bản của Member
         TableColumn<Member, String> colId = new TableColumn<>("Mã thẻ");
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
 
@@ -46,14 +51,82 @@ public class MemberScreen {
         TableColumn<Member, String> colEmail = new TableColumn<>("Email");
         colEmail.setCellValueFactory(new PropertyValueFactory<>("email"));
 
-        TableColumn<Member, Integer> colMaxBooks = new TableColumn<>("Hạn mức mượn");
+        TableColumn<Member, Integer> colMaxBooks = new TableColumn<>("Hạn mức gốc");
         colMaxBooks.setCellValueFactory(new PropertyValueFactory<>("maxBooks"));
 
-        table.getColumns().addAll(colId, colStudentCode, colFullName, colPhone, colEmail, colMaxBooks);
+        // 3. Cột Điểm tín nhiệm (tính động qua service.calculateReputationScore)
+        TableColumn<Member, Integer> colScore = new TableColumn<>("Điểm tín nhiệm");
+        colScore.setCellValueFactory(cellData -> {
+            try {
+                int score = service.calculateReputationScore(cellData.getValue().getId());
+                return new SimpleObjectProperty<>(score);
+            } catch (LibraryException e) {
+                return new SimpleObjectProperty<>(100);
+            }
+        });
 
+        // 4. Cột Hạng tín nhiệm (tính qua service.getReputationRank và tô màu phân biệt)
+        TableColumn<Member, String> colRank = new TableColumn<>("Hạng tín nhiệm");
+        colRank.setCellValueFactory(cellData -> {
+            try {
+                int score = service.calculateReputationScore(cellData.getValue().getId());
+                return new SimpleStringProperty(service.getReputationRank(score));
+            } catch (LibraryException e) {
+                return new SimpleStringProperty("Bình thường");
+            }
+        });
+        colRank.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(String rank, boolean empty) {
+                super.updateItem(rank, empty);
+                if (empty || rank == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(rank);
+                    if ("Uy tín".equals(rank)) {
+                        setStyle("-fx-text-fill: #2e7d32; -fx-font-weight: bold;");
+                    } else if ("Cảnh cáo".equals(rank)) {
+                        setStyle("-fx-text-fill: #c62828; -fx-font-weight: bold;");
+                    } else {
+                        setStyle("-fx-text-fill: #1565c0;");
+                    }
+                }
+            }
+        });
+
+        table.getColumns().addAll(
+                colId, colStudentCode, colFullName, colPhone, colEmail,
+                colMaxBooks, colScore, colRank
+        );
+
+        // 5. Nhãn hiển thị chi tiết điểm tín nhiệm & hạn mức thực tế khi chọn một độc giả trên bảng
+        Label lblReputationDetail = new Label("Chọn một độc giả để xem chi tiết điểm tín nhiệm và hạn mức mượn thực tế.");
+        lblReputationDetail.setStyle("-fx-font-size: 13px; -fx-padding: 8 0 0 0; -fx-text-fill: #333333;");
+
+        table.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+            if (newSel == null) {
+                lblReputationDetail.setText("Chọn một độc giả để xem chi tiết điểm tín nhiệm và hạn mức mượn thực tế.");
+                return;
+            }
+            try {
+                int score = service.calculateReputationScore(newSel.getId());
+                String rank = service.getReputationRank(score);
+                int effectiveMax = service.getEffectiveMaxBooks(newSel);
+                String note = score < 80 ? " (Khóa mượn Luận văn)" : "";
+                lblReputationDetail.setText(String.format(
+                        "Độc giả: %s | Điểm tín nhiệm: %d (%s) | Hạn mức thực tế: %d cuốn%s",
+                        newSel.getFullName(), score, rank, effectiveMax, note
+                ));
+            } catch (LibraryException e) {
+                lblReputationDetail.setText("Không thể tải thông tin tín nhiệm: " + e.getMessage());
+            }
+        });
+
+        // 6. Thanh công cụ phía trên (Tìm kiếm + Các nút chức năng)
         TextField txtSearch = new TextField();
         txtSearch.setPromptText("Nhập mã thẻ, MSSV hoặc tên độc giả...");
-        txtSearch.setPrefWidth(260);
+        txtSearch.setPrefWidth(250);
 
         Button btnSearch = new Button("Tìm kiếm");
         Button btnRefresh = new Button("Làm mới");
@@ -65,9 +138,12 @@ public class MemberScreen {
         topBar.setAlignment(Pos.CENTER_LEFT);
         topBar.setPadding(new Insets(0, 0, 15, 0));
 
+        // 7. Hàm tải lại dữ liệu từ Service vào bảng
         Runnable loadData = () -> {
             try {
                 memberList.setAll(service.getAllMembers());
+                table.refresh();
+                // nếu đổi sang nguồn dữ liệu tái dùng tham chiếu Member cũ, 2 cột tính động (colScore, colRank) có thể không tự tính lại khi bấm Làm mới.
             } catch (LibraryException e) {
                 showAlert(Alert.AlertType.ERROR, "Lỗi tải dữ liệu", e.getMessage());
             }
@@ -75,6 +151,7 @@ public class MemberScreen {
 
         loadData.run();
 
+        // 8. Xử lý sự kiện Tìm kiếm & Làm mới
         btnSearch.setOnAction(event -> {
             try {
                 String keyword = txtSearch.getText();
@@ -87,21 +164,28 @@ public class MemberScreen {
         btnRefresh.setOnAction(event -> {
             txtSearch.clear();
             loadData.run();
+            if (table.getScene() != null) {
+                Toast.show(table.getScene().getWindow(), "Đã làm mới danh sách độc giả!");
+            }
         });
 
+        // 9. Xử lý sự kiện Thêm độc giả
         btnAdd.setOnAction(event -> {
             Member inputMember = showMemberDialog(null);
             if (inputMember != null) {
                 try {
                     service.addMember(inputMember);
                     loadData.run();
-                    showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã thêm độc giả mới!");
+                    if (table.getScene() != null) {
+                        Toast.show(table.getScene().getWindow(), "Thêm độc giả thành công!");
+                    }
                 } catch (LibraryException e) {
                     showAlert(Alert.AlertType.ERROR, "Lỗi thêm độc giả", e.getMessage());
                 }
             }
         });
 
+        // 10. Xử lý sự kiện Sửa độc giả
         btnEdit.setOnAction(event -> {
             Member selected = table.getSelectionModel().getSelectedItem();
             if (selected == null) {
@@ -113,13 +197,16 @@ public class MemberScreen {
                 try {
                     service.updateMember(updatedMember);
                     loadData.run();
-                    showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã cập nhật thông tin độc giả!");
+                    if (table.getScene() != null) {
+                        Toast.show(table.getScene().getWindow(), "Cập nhật độc giả thành công!");
+                    }
                 } catch (LibraryException e) {
                     showAlert(Alert.AlertType.ERROR, "Lỗi cập nhật", e.getMessage());
                 }
             }
         });
 
+        // 11. Xử lý sự kiện Xóa độc giả
         btnDelete.setOnAction(event -> {
             Member selected = table.getSelectionModel().getSelectedItem();
             if (selected == null) {
@@ -136,7 +223,9 @@ public class MemberScreen {
                 try {
                     service.deleteMember(selected.getId());
                     loadData.run();
-                    showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã xóa độc giả!");
+                    if (table.getScene() != null) {
+                        Toast.show(table.getScene().getWindow(), "Xóa độc giả thành công!");
+                    }
                 } catch (LibraryException e) {
                     String msg = e.getMessage() != null && e.getMessage().contains("FOREIGN KEY")
                             ? "Không thể xóa độc giả này vì đã có lịch sử phiếu mượn liên kết trong hệ thống."
@@ -146,12 +235,15 @@ public class MemberScreen {
             }
         });
 
+        // 12. Gắn các thành phần vào BorderPane
         root.setTop(topBar);
         root.setCenter(table);
+        root.setBottom(lblReputationDetail);
 
         return root;
     }
 
+    // Hàm hỗ trợ mở hộp thoại nhập liệu (dùng chung cho Thêm mới và Cập nhật)
     private Member showMemberDialog(Member existingMember) {
         Dialog<Member> dialog = new Dialog<>();
         dialog.setTitle(existingMember == null ? "Thêm độc giả mới" : "Cập nhật độc giả");
@@ -173,14 +265,15 @@ public class MemberScreen {
         TextField txtMaxBooks = new TextField(String.valueOf(Member.DEFAULT_MAX_BOOKS));
 
         if (existingMember != null) {
-            txtId.setText(existingMember.getId());
+            txtId.setText(existingMember.getId() != null ? existingMember.getId() : "");
             txtId.setDisable(true);
-            txtStudentCode.setText(existingMember.getStudentCode());
-            txtFullName.setText(existingMember.getFullName());
-            txtPhone.setText(existingMember.getPhone());
-            txtEmail.setText(existingMember.getEmail());
+            txtStudentCode.setText(existingMember.getStudentCode() != null ? existingMember.getStudentCode() : "");
+            txtFullName.setText(existingMember.getFullName() != null ? existingMember.getFullName() : "");
+            txtPhone.setText(existingMember.getPhone() != null ? existingMember.getPhone() : "");
+            txtEmail.setText(existingMember.getEmail() != null ? existingMember.getEmail() : "");
             txtMaxBooks.setText(String.valueOf(existingMember.getMaxBooks()));
-        }
+        } // nếu một độc giả trong SQLite có cột tùy chọn (studentCode, phone, email) bị NULL, gọi txtPhone.setText(null) rồi bấm Lưu ngay mà không gõ lại
+        // có thể làm txtPhone.getText().trim() ném NullPointerException.
 
         grid.addRow(0, new Label("Mã thẻ (*):"), txtId);
         grid.addRow(1, new Label("MSSV:"), txtStudentCode);
@@ -227,6 +320,7 @@ public class MemberScreen {
         return dialog.showAndWait().orElse(null);
     }
 
+    // Hàm hỗ trợ hiển thị thông báo Alert khi có lỗi hoặc cảnh báo
     private void showAlert(Alert.AlertType type, String title, String content) {
         Alert alert = new Alert(type);
         alert.setTitle(title);
