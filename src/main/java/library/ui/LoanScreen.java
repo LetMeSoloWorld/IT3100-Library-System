@@ -17,10 +17,17 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
-import library.model.LoanRecord;
+import javafx.stage.FileChooser;
+import library.model.*;
 import library.service.LibraryException;
 import library.service.LibraryService;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 public class LoanScreen {
@@ -47,11 +54,13 @@ public class LoanScreen {
         Button btnReturn = new Button("Trả tài liệu");
         Button btnRefresh = new Button("Làm mới");
         Button btnStats = new Button("Thống kê lượt mượn");
+        Button btnFastForward15 = new Button("Tua +15 ngày");
+        Button btnExportCsv = new Button("Xuất CSV");
 
         HBox formBox = new HBox(10,
                 new Label("Độc giả:"), txtMemberId,
                 new Label("Tài liệu:"), txtDocumentId,
-                btnBorrow, btnReturn, btnRefresh, btnStats);
+                btnBorrow, btnReturn, btnRefresh, btnStats, btnFastForward15, btnExportCsv);
         formBox.setAlignment(Pos.CENTER_LEFT);
         formBox.setPadding(new Insets(0, 0, 15, 0));
 
@@ -186,6 +195,61 @@ public class LoanScreen {
             }
         });
 
+        // Sự kiện Tua nhanh +15 ngày (gọi nghiệp vụ simulateTimeTravel(15) của LibraryService)
+        btnFastForward15.setOnAction(e -> {
+            try {
+                if (service == null) return;
+                service.simulateTimeTravel(15);
+                reloadData.run();
+                showAlert(Alert.AlertType.INFORMATION, "Tua thời gian (+15 ngày)",
+                        "Đã tua nhanh thêm 15 ngày!");
+            } catch (LibraryException ex) {
+                showAlert(Alert.AlertType.ERROR, "Lỗi tua ngày", ex.getMessage());
+            }
+        });
+
+        // Sự kiện Xuất CSV (chỉ lọc và xuất các phiếu đang quá hạn)
+        btnExportCsv.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Lưu danh sách phiếu mượn quá hạn (CSV)");
+            fileChooser.setInitialFileName("overdue_loans.csv");
+            fileChooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("CSV Files (*.csv)", "*.csv")
+            );
+
+            File file = fileChooser.showSaveDialog(root.getScene() != null ? root.getScene().getWindow() : null);
+            if (file == null) return;
+
+            try (BufferedWriter writer = new BufferedWriter(
+                    new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
+                writer.write("\uFEFF");
+                writer.write("MaPhieu,MaDocGia,TenDocGia,MaTaiLieu,TenTaiLieu,TrangThai,TienPhat\n");
+
+                int exportedCount = 0;
+                for (LoanRecord r : loanItems) {
+                    if (r == null || !r.isOverdue()) continue;
+
+                    String loanId = String.valueOf(r.getLoanId());
+                    String memberId = r.getBorrower() != null ? safeCsv(r.getBorrower().getId()) : "";
+                    String memberName = r.getBorrower() != null ? safeCsv(r.getBorrower().getFullName()) : "";
+                    String docId = r.getDocument() != null ? safeCsv(r.getDocument().getId()) : "";
+                    String docTitle = r.getDocument() != null ? safeCsv(r.getDocument().getTitle()) : "";
+                    String status = safeCsv(r.getStatus());
+                    String fine = String.valueOf(Math.round(r.getFineAmount()));
+
+                    writer.write(loanId + "," + memberId + "," + memberName + ","
+                            + docId + "," + docTitle + "," + status + "," + fine + "\n");
+                    exportedCount++;
+                }
+
+                writer.flush();
+                showAlert(Alert.AlertType.INFORMATION, "Xuất CSV thành công",
+                        "Đã xuất " + exportedCount + " phiếu quá hạn ra file:\n" + file.getAbsolutePath());
+            } catch (IOException ex) {
+                showAlert(Alert.AlertType.ERROR, "Lỗi xuất CSV", "Không thể ghi file: " + ex.getMessage());
+            }
+        });
+
         reloadData.run();
 
         root.setTop(new VBox(formBox));
@@ -193,6 +257,7 @@ public class LoanScreen {
         root.setBottom(statsBox);
         return root;
     }
+
 
     private String formatVnd(double amount) {
         return String.format("%,.0f VNĐ", amount);
@@ -204,5 +269,11 @@ public class LoanScreen {
         alert.setHeaderText(null);
         alert.setContentText(content);
         alert.showAndWait();
+    }
+
+    private String safeCsv(String value) {
+        if (value == null) return "";
+        String escaped = value.replace("\"", "\"\"");
+        return "\"" + escaped + "\"";
     }
 }
