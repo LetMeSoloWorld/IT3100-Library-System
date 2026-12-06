@@ -14,6 +14,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
+import java.sql.Connection;
 
 public class SQLiteRepository implements LibraryRepository {
 
@@ -291,20 +292,111 @@ public class SQLiteRepository implements LibraryRepository {
     public List<LoanRecord> findAllLoans() throws LibraryException {
         // TODO: Chạy SELECT * FROM loans đơn bảng để lấy member_id và document_id,
         // sau đó gọi findMemberById() và findDocumentById() bằng code Java để ghép vào từng LoanRecord.
-        throw new UnsupportedOperationException("TODO");
+        List<LoanRecord> loans = new ArrayList<>();
+        String sql = "SELECT * FROM loans";
+
+        try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            while (rs.next()) {
+                int loanId = rs.getInt("loan_id");
+                String memberId = rs.getString("member_id");
+                String documentId = rs.getString("document_id");
+                String borrowDateStr = rs.getString("borrow_date");
+                String dueDateStr = rs.getString("due_date");
+                String returnDateStr = rs.getString("return_date");
+                String status = rs.getString("status");
+
+                LocalDate borrowDate = (borrowDateStr != null) ? LocalDate.parse(borrowDateStr) : null;
+                LocalDate dueDate = (dueDateStr != null) ? LocalDate.parse(dueDateStr) : null;
+                LocalDate returnDate = (returnDateStr != null) ? LocalDate.parse(returnDateStr) : null;
+
+                Member member = findMemberById(memberId);
+                Document document = findDocumentById(documentId);
+
+                LoanRecord record = new LoanRecord(loanId, member, document, borrowDate, dueDate, returnDate, status);
+                loans.add(record);
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi lấy danh sách phiếu mượn: " + e.getMessage());
+        }
+        return loans;
     }
 
     @Override
     public LoanRecord findLoanById(int loanId) throws LibraryException {
         // TODO: Tìm và trả về đối tượng LoanRecord có mã bằng loanId.
-        throw new UnsupportedOperationException("TODO");
+        String sql = "SELECT * FROM loans WHERE loan_id = ?";
+        try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
+            pstmt.setInt(1, loanId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    int id = rs.getInt("loan_id");
+                    String memberId = rs.getString("member_id");
+                    String documentId = rs.getString("document_id");
+
+                    String borrowDateStr = rs.getString("borrow_date");
+                    String dueDateStr = rs.getString("due_date");
+                    String returnDateStr = rs.getString("return_date");
+                    String status = rs.getString("status");
+
+                    LocalDate borrowDate = (borrowDateStr != null) ? LocalDate.parse(borrowDateStr) : null;
+                    LocalDate dueDate = (dueDateStr != null) ? LocalDate.parse(dueDateStr) : null;
+                    LocalDate returnDate = (returnDateStr != null) ? LocalDate.parse(returnDateStr) : null;
+
+                    Member member = findMemberById(memberId);
+                    Document document = findDocumentById(documentId);
+
+                    return new LoanRecord(id, member, document, borrowDate, dueDate, returnDate, status);
+                }
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Lỗi khi tìm phiếu mượn theo ID: " + e.getMessage());
+        }
+        return null;
     }
 
     @Override
     public void saveLoanAndDecreaseStock(LoanRecord loan, int newAvailableQty) throws LibraryException {
         // TODO: Tắt autoCommit, thực thi INSERT INTO loans và UPDATE documents SET available_qty = ?
         // trong cùng 1 transaction. Gọi commit() nếu thành công, gọi rollback() và ném LibraryException nếu lỗi.
-        throw new UnsupportedOperationException("TODO");
+        String insertLoanSql = "INSERT INTO loans (member_id, document_id, borrow_date, due_date, return_date, status) VALUES (?, ?, ?, ?, ?, ?)";
+        String updateDocSql = "UPDATE documents SET available_qty = ? WHERE id = ?";
+
+        Connection conn = SQLiteConnection.getConnection();
+        try {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement pstmtLoan = conn.prepareStatement(insertLoanSql)) {
+                pstmtLoan.setString(1, loan.getBorrower().getId());
+                pstmtLoan.setString(2, loan.getDocument().getId());
+                pstmtLoan.setString(3, loan.getBorrowDate() != null ? loan.getBorrowDate().toString() : null);
+                pstmtLoan.setString(4, loan.getDueDate() != null ? loan.getDueDate().toString() : null);
+                pstmtLoan.setString(5, loan.getReturnDate() != null ? loan.getReturnDate().toString() : null);
+                pstmtLoan.setString(6, loan.getStatus());
+                pstmtLoan.executeUpdate();
+            }
+
+            try (PreparedStatement pstmtDoc = conn.prepareStatement(updateDocSql)) {
+                pstmtDoc.setInt(1, newAvailableQty);
+                pstmtDoc.setString(2, loan.getDocument().getId());
+                pstmtDoc.executeUpdate();
+            }
+
+            conn.commit();
+        } catch (SQLException e) {
+            try {
+                conn.rollback();
+            } catch (SQLException rollbackEx) {
+                throw new LibraryException("Lỗi khi rollback giao dịch mượn sách: " + rollbackEx.getMessage());
+            }
+            throw new LibraryException("Lỗi khi lưu phiếu mượn và cập nhật tồn kho: " + e.getMessage());
+        } finally {
+            try {
+                conn.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
+        }
     }
 
     @Override
@@ -312,6 +404,39 @@ public class SQLiteRepository implements LibraryRepository {
                                              String documentId, int newAvailableQty) throws LibraryException {
         // TODO: Tắt autoCommit, thực thi UPDATE loans (return_date, status) và UPDATE documents (available_qty)
         // trong cùng 1 transaction. Gọi commit() nếu thành công, gọi rollback() và ném LibraryException nếu lỗi.
-        throw new UnsupportedOperationException("TODO");
+        String updateLoanSql = "UPDATE loans SET return_date = ?, status = ? WHERE loan_id = ?";
+        String updateDocSql = "UPDATE documents SET available_qty = ? WHERE id = ?";
+
+        java.sql.Connection conn = SQLiteConnection.getConnection();
+        try {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement pstmtLoan = conn.prepareStatement(updateLoanSql)) {
+                pstmtLoan.setString(1, returnDate != null ? returnDate.toString() : null);
+                pstmtLoan.setString(2, "RETURNED");
+                pstmtLoan.setInt(3, loanId);
+                pstmtLoan.executeUpdate();
+            }
+
+            try (PreparedStatement pstmtDoc = conn.prepareStatement(updateDocSql)) {
+                pstmtDoc.setInt(1, newAvailableQty);
+                pstmtDoc.setString(2, documentId);
+                pstmtDoc.executeUpdate();
+            }
+
+            conn.commit();
+        } catch (SQLException e) {
+            try {
+                conn.rollback();
+            } catch (SQLException rollbackEx) {
+                throw new LibraryException("Lỗi khi rollback giao dịch trả sách: " + rollbackEx.getMessage());
+            }
+            throw new LibraryException("Lỗi khi cập nhật trả sách và tồn kho: " + e.getMessage());
+        } finally {
+            try {
+                conn.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
+        }
     }
 }
