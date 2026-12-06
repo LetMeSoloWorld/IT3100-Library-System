@@ -1,14 +1,6 @@
 // Mức: Khó — Chương: 11 — Phụ thuộc: LibraryService.java, LoanRecord.java, LibraryException.java
 package library.ui;
 
-import javafx.stage.FileChooser;
-
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.nio.charset.StandardCharsets;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -28,10 +20,17 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import library.model.LoanRecord;
 import library.service.LibraryException;
 import library.service.LibraryService;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,7 +58,7 @@ public class LoanScreen {
         Label subtitle = new Label("Lập phiếu mượn, tiếp nhận trả sách và theo dõi các phiếu quá hạn (OVERDUE)");
         subtitle.getStyleClass().add("page-subtitle");
 
-        // 1. Form mượn tài liệu và nút trả tài liệu
+        // 1. Form mượn tài liệu và các nút thao tác
         TextField txtMemberId = new TextField();
         txtMemberId.setPromptText("Mã độc giả (VD: M001)");
         txtMemberId.setPrefWidth(170);
@@ -77,8 +76,6 @@ public class LoanScreen {
         Button btnRefresh = new Button("Làm mới");
         btnRefresh.setGraphic(Icons.refresh(14));
 
-        // Thêm nút vào formBox (ngay sau btnRefresh):
-
         Button btnFastForward15 = new Button("Tua +15 ngày");
         Button btnExportCsv = new Button("Xuất CSV quá hạn");
 
@@ -86,6 +83,9 @@ public class LoanScreen {
                 new Label("Độc giả:"), txtMemberId,
                 new Label("Tài liệu:"), txtDocumentId,
                 btnBorrow, btnReturn, btnRefresh, btnFastForward15, btnExportCsv);
+        formBox.setAlignment(Pos.CENTER_LEFT);
+        formBox.setPadding(new Insets(12));
+        formBox.getStyleClass().add("card");
 
         // Bộ lọc nhanh trạng thái phiếu mượn
         Button btnFilterAll = new Button("Tất cả");
@@ -268,6 +268,7 @@ public class LoanScreen {
 
         btnRefresh.setOnAction(e -> reloadData.run());
 
+        // Sự kiện Tua nhanh +15 ngày (gọi nghiệp vụ simulateTimeTravel(15) của LibraryService)
         btnFastForward15.setOnAction(e -> {
             try {
                 if (service == null) return;
@@ -280,6 +281,7 @@ public class LoanScreen {
             }
         });
 
+        // Sự kiện Xuất CSV (chỉ lọc và xuất các phiếu đang quá hạn)
         btnExportCsv.setOnAction(e -> {
             FileChooser fileChooser = new FileChooser();
             fileChooser.setTitle("Lưu danh sách phiếu mượn quá hạn (CSV)");
