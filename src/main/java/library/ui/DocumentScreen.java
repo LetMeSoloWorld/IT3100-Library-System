@@ -15,6 +15,7 @@ import library.repository.InMemoryRepository;
 import library.service.LibraryException;
 import library.service.LibraryService;
 
+import java.net.URL;
 import java.time.Year;
 import java.util.List;
 import java.util.Objects;
@@ -26,6 +27,7 @@ public class DocumentScreen extends Application {
     private static final String TYPE_BOOK = "Sách";
     private static final String TYPE_THESIS = "Luận văn";
     private static final int MIN_DEFENSE_YEAR = 1950;
+    private static final String STYLESHEET_PATH = "/library/ui/style.css";
 
     private static LibraryService sharedService;
     private final LibraryService service;
@@ -50,6 +52,9 @@ public class DocumentScreen extends Application {
     );
 
     private Pane documentPane;
+    private DashboardScreen dashboardScreen;
+    private Pane dashboardPane;
+    private boolean darkMode = false;
 
     public DocumentScreen() {
         this(sharedService != null
@@ -73,52 +78,133 @@ public class DocumentScreen extends Application {
     @Override
     public void start(Stage stage) {
         BorderPane root = new BorderPane();
-        root.setCenter(createDocumentPane());
-        root.setTop(createMenuBar(root, stage));
+        root.getStyleClass().add("app-root");
 
-        stage.setTitle("Hệ thống quản lý thư viện");
-        stage.setScene(new Scene(root, 1100, 640));
-        stage.setMinWidth(900);
-        stage.setMinHeight(600);
-        stage.centerOnScreen();
+        VBox sidebar = createSidebar(root, stage);
+        root.setLeft(sidebar);
+
+        Scene scene = new Scene(root, 1180, 680);
+        URL cssUrl = DocumentScreen.class.getResource(STYLESHEET_PATH);
+        if (cssUrl != null) {
+            scene.getStylesheets().add(cssUrl.toExternalForm());
+        }
+
+        stage.setTitle("Hệ thống Quản lý Thư viện");
+        stage.setScene(scene);
+        stage.setMinWidth(960);
+        stage.setMinHeight(620);
         stage.show();
     }
 
-    // ==================== MENU ====================
+    // ==================== SIDEBAR & DARK MODE ====================
 
-    private MenuBar createMenuBar(BorderPane root, Stage stage) {
-        MenuItem exitItem = new MenuItem("Thoát");
-        exitItem.setOnAction(event -> stage.close());
-        Menu systemMenu = new Menu("Hệ thống");
-        systemMenu.getItems().add(exitItem);
+    private VBox createSidebar(BorderPane root, Stage stage) {
+        Label brandTitle = new Label("Thư viện HUST");
+        brandTitle.getStyleClass().add("sidebar-title");
 
-        RadioMenuItem documentItem = new RadioMenuItem("Tài liệu");
-        RadioMenuItem memberItem = new RadioMenuItem("Độc giả");
-        RadioMenuItem loanItem = new RadioMenuItem("Mượn / Trả");
-        ToggleGroup navigation = new ToggleGroup();
-        for (RadioMenuItem item : List.of(documentItem, memberItem, loanItem)) {
-            item.setToggleGroup(navigation);
-        }
-        documentItem.setSelected(true); //chọn sẵn mục Tài liệu
+        Label brandSub = new Label("IT3100 • Quản lý Thư viện");
+        brandSub.getStyleClass().add("sidebar-subtitle");
 
-        documentItem.setOnAction(event -> {
-            root.setCenter(documentPane);
-            // Lấy lại tồn kho sau khi chuyển từ màn hình mượn / trả.
+        VBox brandText = new VBox(2, brandTitle, brandSub);
+        HBox brandBox = new HBox(10, Icons.library(26), brandText);
+        brandBox.setAlignment(Pos.CENTER_LEFT);
+        brandBox.getStyleClass().add("sidebar-brand");
+
+        Label navSection = new Label("CHỨC NĂNG");
+        navSection.getStyleClass().add("sidebar-section-label");
+
+        Button btnDashboard = createNavButton("Tổng quan", Icons.dashboard(17));
+        Button btnDocuments = createNavButton("Tài liệu", Icons.documents(17));
+        Button btnMembers = createNavButton("Độc giả", Icons.members(17));
+        Button btnLoans = createNavButton("Mượn / Trả", Icons.loans(17));
+
+        List<Button> navButtons = List.of(btnDashboard, btnDocuments, btnMembers, btnLoans);
+
+        btnDashboard.setOnAction(e -> {
+            setActiveNav(btnDashboard, navButtons);
+            if (dashboardScreen == null) {
+                dashboardScreen = new DashboardScreen(service);
+                dashboardPane = dashboardScreen.createContent();
+            } else {
+                dashboardScreen.refresh();
+            }
+            root.setCenter(dashboardPane);
+        });
+
+        btnDocuments.setOnAction(e -> {
+            setActiveNav(btnDocuments, navButtons);
+            root.setCenter(createDocumentPane());
             loadDocuments();
         });
-        memberItem.setOnAction(event -> root.setCenter(createScreen(
-                () -> new MemberScreen(service).createContent(), "Quản lý độc giả"
-        ))); //tạo giao diện quản lý độc giả rồi hiển thị ở vùng giữa cửa sổ.
-        loanItem.setOnAction(event -> root.setCenter(createScreen(
-                () -> new LoanScreen(service).createContent(), "Mượn / Trả tài liệu"
-        ))); //Dấu () -> nghĩa là "chưa chạy ngay lúc này", mà chỉ gói lệnh new LoanScreen... lại để truyền vào bên trong hàm createScreen.
 
-        Menu managementMenu = new Menu("Quản lý");
-        managementMenu.getItems().addAll(documentItem, memberItem, loanItem);
-        return new MenuBar(systemMenu, managementMenu);
+        btnMembers.setOnAction(e -> {
+            setActiveNav(btnMembers, navButtons);
+            root.setCenter(createScreen(
+                    () -> new MemberScreen(service).createContent(), "Quản lý độc giả"
+            ));
+        });
+
+        btnLoans.setOnAction(e -> {
+            setActiveNav(btnLoans, navButtons);
+            root.setCenter(createScreen(
+                    () -> new LoanScreen(service).createContent(), "Mượn / Trả tài liệu"
+            ));
+        });
+
+        VBox navBox = new VBox(4, navSection, btnDashboard, btnDocuments, btnMembers, btnLoans);
+        navBox.setPadding(new Insets(10, 10, 10, 10));
+
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        Button btnDarkMode = createNavButton("Chế độ tối", Icons.moon(17));
+        btnDarkMode.setOnAction(e -> toggleDarkMode(root, btnDarkMode));
+
+        Button btnExit = createNavButton("Thoát", Icons.exit(17));
+        btnExit.getStyleClass().add("nav-btn-danger");
+        btnExit.setOnAction(e -> stage.close());
+
+        VBox footerBox = new VBox(4, btnDarkMode, btnExit);
+        footerBox.getStyleClass().add("sidebar-footer");
+
+        VBox sidebar = new VBox(brandBox, navBox, spacer, footerBox);
+        sidebar.getStyleClass().add("sidebar");
+
+        // Mặc định mở màn hình Tổng quan (Dashboard) khi khởi chạy
+        btnDashboard.fire();
+        return sidebar;
     }
 
-    // ==================== BỐ CỤC ====================
+    private Button createNavButton(String text, javafx.scene.Node icon) {
+        Button button = new Button(text);
+        button.setGraphic(icon);
+        button.getStyleClass().add("nav-btn");
+        return button;
+    }
+
+    private void setActiveNav(Button activeBtn, List<Button> allButtons) {
+        for (Button btn : allButtons) {
+            btn.getStyleClass().remove("nav-btn-active");
+        }
+        activeBtn.getStyleClass().add("nav-btn-active");
+    }
+
+    private void toggleDarkMode(BorderPane root, Button toggleButton) {
+        darkMode = !darkMode;
+        if (darkMode) {
+            if (!root.getStyleClass().contains("dark")) {
+                root.getStyleClass().add("dark");
+            }
+            toggleButton.setText("Chế độ sáng");
+            toggleButton.setGraphic(Icons.sun(17));
+        } else {
+            root.getStyleClass().remove("dark");
+            toggleButton.setText("Chế độ tối");
+            toggleButton.setGraphic(Icons.moon(17));
+        }
+    }
+
+    // ==================== BỐ CỤC TÀI LIỆU ====================
 
     public Pane createDocumentPane() {
         // Không tạo lại bố cục và gắn thêm listener nếu đã gọi hàm này.
@@ -127,30 +213,36 @@ public class DocumentScreen extends Application {
         }
 
         Label heading = new Label("QUẢN LÝ TÀI LIỆU");
-        heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1e40af;");
-        Label hint = new Label("Chọn một dòng để sửa hoặc xóa. Bấm Làm mới form để thêm tài liệu.");//label huong dan
-        hint.setWrapText(true); //cho phép chữ trong nhãn hint tự xuống dòng khi không đủ chiều rộng.
+        heading.getStyleClass().add("page-title");
 
-        configureTable();//Cấu hình bảng table: tạo các cột mã, loại, tên tài liệu, tác giả, số lượng…
-        GridPane form = createForm();//Tạo form nhập thông tin tài liệu. GridPane sắp xếp các nhãn và ô nhập theo hàng, cột.
-        HBox actions = createActions();//Tạo các nút Thêm, Sửa, Xóa, Làm mới form. HBox xếp chúng theo chiều ngang.
-        statusLabel.setStyle("-fx-text-fill: #1e40af;"); //Đặt màu chữ xanh đậm cho nhãn thông báo trạng thái, chẳng hạn “Thêm tài liệu thành công.”
+        Label hint = new Label("Chọn một dòng để sửa hoặc xóa. Bấm Làm mới form để thêm tài liệu.");
+        hint.setWrapText(true);
+        hint.getStyleClass().add("hint-label");
 
-        VBox content = new VBox(8,
+        configureTable();
+        GridPane form = createForm();
+        HBox actions = createActions();
+        statusLabel.getStyleClass().add("status-label");
+
+        VBox content = new VBox(10,
                 heading, createSearchBar(), table, hint, form, actions, statusLabel);
-        content.setPadding(new Insets(14)); //đặt khoảng đệm bên trong, giữa mép của content và các thành phần nó chứa.
-        content.setStyle("-fx-background-color: #f8fafc;");
-        VBox.setVgrow(table, Priority.ALWAYS); //cho phép table giãn chiều dọc
+        content.setPadding(new Insets(16, 18, 14, 18));
+        content.getStyleClass().add("content-pane");
+        VBox.setVgrow(table, Priority.ALWAYS);
 
         documentPane = content;
-        loadDocuments();//phu thuoc vao o tim kiem dang chua gi
+        loadDocuments();
         return documentPane;
     }
 
     private HBox createSearchBar() {
         searchField.setPromptText("Tìm theo tên tài liệu hoặc tác giả...");
         Button searchButton = new Button("Tìm kiếm");
+        searchButton.setGraphic(Icons.search(14));
+        searchButton.getStyleClass().add("btn-primary");
+
         Button reloadButton = new Button("Tải lại");
+        reloadButton.setGraphic(Icons.refresh(14));
 
         searchButton.setOnAction(event -> loadDocuments());
         searchField.setOnAction(event -> loadDocuments());
@@ -166,15 +258,15 @@ public class DocumentScreen extends Application {
     }
 
     private GridPane createForm() {
-        typeBox.getItems().setAll(TYPE_BOOK, TYPE_THESIS);//“Lấy danh sách lựa chọn của hộp rồi đặt lại thành ‘Sách’ và ‘Luận văn’.”
+        typeBox.getItems().setAll(TYPE_BOOK, TYPE_THESIS);
         typeBox.setValue(TYPE_BOOK);
-        typeBox.setMaxWidth(Double.MAX_VALUE);//Cho phép hộp chọn mở rộng chiều ngang theo không gian bố cục cấp cho nó
+        typeBox.setMaxWidth(Double.MAX_VALUE);
 
         GridPane form = new GridPane();
         form.setHgap(12);
         form.setVgap(8);
-        form.setPadding(new Insets(10));
-        form.setStyle("-fx-background-color: white; -fx-background-radius: 8;");
+        form.setPadding(new Insets(12));
+        form.getStyleClass().add("form-card");
         form.addRow(0, new Label("Mã tài liệu"), idField, new Label("Loại tài liệu"), typeBox);
         form.addRow(1, new Label("Tên tài liệu"), titleField, new Label("Tác giả"), authorField);
         form.addRow(2, new Label("Tổng số lượng"), totalQtyField);
@@ -182,18 +274,17 @@ public class DocumentScreen extends Application {
         form.addRow(4, new Label("GV hướng dẫn"), advisorField, new Label("Năm bảo vệ"), defenseYearField);
 
         for (TextField field : formFields) {
-            field.setMaxWidth(Double.MAX_VALUE);// cho phép ô nhập mở rộng theo không gian được cấp.
+            field.setMaxWidth(Double.MAX_VALUE);
             GridPane.setHgrow(field, Priority.ALWAYS);
         }
         GridPane.setHgrow(typeBox, Priority.ALWAYS);
 
-        isbnField.disableProperty().bind(typeBox.valueProperty().isNotEqualTo(TYPE_BOOK));//isbnField.disableProperty().bind(true) la khoa isbnField
+        isbnField.disableProperty().bind(typeBox.valueProperty().isNotEqualTo(TYPE_BOOK));
         categoryField.disableProperty().bind(isbnField.disableProperty());
         advisorField.disableProperty().bind(typeBox.valueProperty().isNotEqualTo(TYPE_THESIS));
         defenseYearField.disableProperty().bind(advisorField.disableProperty());
 
-        // Tự động xóa dữ liệu ở các ô của loại tài liệu không được chọn, cái nào ghi đè được lên thì không cần xóa.
-        typeBox.valueProperty().addListener((obs, oldType, newType) -> {// Chạy khi giá trị của typeBox thay đổi
+        typeBox.valueProperty().addListener((obs, oldType, newType) -> {
             if (TYPE_BOOK.equals(newType)) {
                 advisorField.clear();
                 defenseYearField.clear();
@@ -203,19 +294,17 @@ public class DocumentScreen extends Application {
             }
         });
 
-        // Mã và loại tài liệu được khóa lại khi đang chọn dòng để sửa.
         var hasSelection = table.getSelectionModel().selectedItemProperty().isNotNull();
         idField.disableProperty().bind(hasSelection);
         typeBox.disableProperty().bind(hasSelection);
-//Khi chọn tài liệu có sẵn để sửa, chương trình chỉ cho sửa thông tin như tên, tác giả, số lượng… Mã và loại tài liệu được giữ cố định
+
         table.getSelectionModel().selectedItemProperty().addListener((obs, oldDoc, newDoc) -> {
-            //Chương trình chạy addListener(...) để đăng ký đoạn xử lý. JavaFX ghi nhớ đoạn code trong { ... }, chưa chạy phần xử lý đó ngay.
             if (newDoc == null) {
-                resetFormFields();// Bỏ chọn → làm mới form
+                resetFormFields();
             } else {
-                showDocumentOnForm(newDoc);// Chọn tài liệu → đưa thông tin lên form
+                showDocumentOnForm(newDoc);
             }
-        });//chọn sách A → JavaFX truyền sách A vào newDoc → chạy showDocumentOnForm(newDoc).
+        });
         return form;
     }
 
@@ -233,13 +322,11 @@ public class DocumentScreen extends Application {
         addButton.setOnAction(event -> addDocument());
         editButton.setOnAction(event -> editDocument());
         deleteButton.setOnAction(event -> deleteDocument());
-        clearButton.setOnAction(event -> {
-            clearForm();
-            idField.requestFocus();
-        });
+        clearButton.setOnAction(event -> clearForm());
 
-        addButton.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white;");
-        deleteButton.setStyle("-fx-text-fill: #b91c1c;");
+        addButton.getStyleClass().add("btn-primary");
+        deleteButton.getStyleClass().add("btn-danger");
+
         HBox actions = new HBox(10, addButton, editButton, deleteButton, clearButton);
         actions.setAlignment(Pos.CENTER_LEFT);
         return actions;
@@ -300,7 +387,6 @@ public class DocumentScreen extends Application {
 
     // ==================== ĐỌC VÀ HIỂN THỊ FORM ====================
 
-    // existing == null: thêm mới; ngược lại: sửa tài liệu đang chọn.
     private Document readDocumentFromForm(Document existing) throws LibraryException {
         String id = existing == null
                 ? readRequiredText(idField, "Mã tài liệu")
@@ -400,6 +486,7 @@ public class DocumentScreen extends Application {
     private void clearForm() {
         table.getSelectionModel().clearSelection();
         resetFormFields();
+        idField.requestFocus();
     }
 
     // ==================== TẢI DỮ LIỆU ====================
@@ -438,13 +525,13 @@ public class DocumentScreen extends Application {
         table.setMinHeight(140);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.getColumns().setAll(List.of(
-                createColumn("Mã tài liệu", Document::getId, 100),
-                createColumn("Loại", this::resolveTypeName, 90),
-                createColumn("Tên tài liệu", Document::getTitle, 210),
-                createColumn("Tác giả", Document::getAuthor, 150),
-                createColumn("Tổng số", Document::getTotalQty, 75),
-                createColumn("Còn lại", Document::getAvailableQty, 75),
-                createColumn("Thông tin riêng", Document::getExtraDetails, 310)
+                createColumn("Mã tài liệu", Document::getId, 90),
+                createColumn("Loại", this::resolveTypeName, 85),
+                createColumn("Tên tài liệu", Document::getTitle, 195),
+                createColumn("Tác giả", Document::getAuthor, 140),
+                createColumn("Tổng số", Document::getTotalQty, 70),
+                createColumn("Còn lại", Document::getAvailableQty, 70),
+                createColumn("Thông tin riêng", Document::getExtraDetails, 240)
         ));
     }
 
@@ -489,10 +576,13 @@ public class DocumentScreen extends Application {
                 throw exception;
             }
             Label title = new Label(heading);
-            title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-            VBox placeholder = new VBox(12, title, new Label("Màn hình đang được xây dựng."));
+            title.getStyleClass().add("page-title");
+            Label note = new Label("Màn hình đang được xây dựng (chờ hoàn thiện MemberScreen).");
+            note.getStyleClass().add("page-subtitle");
+            VBox placeholder = new VBox(12, title, note);
             placeholder.setAlignment(Pos.CENTER);
             placeholder.setPadding(new Insets(20));
+            placeholder.getStyleClass().add("content-pane");
             return placeholder;
         }
     }
