@@ -67,27 +67,14 @@ public class SQLiteConnection {
 
             try (ResultSet rs = statement.executeQuery("SELECT COUNT(*) FROM documents;")) {
                 if (rs.next() && rs.getInt(1) == 0) {
-                    statement.execute("INSERT INTO documents VALUES " +
-                            "('B01', 'BOOK', 'Lập trình Hướng đối tượng Java', 'Trịnh Thành Trung', '978-604-1', 'CNTT', 5, 4), " +
-                            "('B02', 'BOOK', 'Cấu trúc dữ liệu và Giải thuật', 'Đỗ Trung Tuấn', '978-604-2', 'CNTT', 3, 3), " +
-                            "('B03', 'BOOK', 'Giải tích 1', 'Nguyễn Đình Trí', '978-604-3', 'Toán học', 6, 6), " +
-                            "('T01', 'THESIS', 'Nghiên cứu hệ thống gợi ý sách', 'Nguyễn Minh Hiếu', 'TS. Lê Văn A', '2025', 2, 1);");
-
-                    statement.execute("INSERT INTO members VALUES " +
-                            "('M01', '20251001', 'Nguyễn Văn An', '0912345678', 'an.nv@sis.hust.edu.vn', 5), " +
-                            "('M02', '20251002', 'Trần Thị Bình', '0923456789', 'binh.tt@sis.hust.edu.vn', 5), " +
-                            "('M03', '20251003', 'Lê Hoàng Cường', '0934567890', 'cuong.lh@sis.hust.edu.vn', 3);");
-
-                    statement.execute("INSERT INTO loans (member_id, document_id, borrow_date, due_date, return_date, status) VALUES " +
-                            "('M01', 'B01', '2026-09-25', '2026-10-09', NULL, 'BORROWED'), " +
-                            "('M02', 'T01', '2026-10-01', '2026-10-08', NULL, 'BORROWED');");
+                    seedSampleData(conn);
                 }
             }
         }
     }
 
-    public void seedSampleData() throws SQLException {
-        if (connection == null) {
+    public static void seedSampleData(Connection conn) throws SQLException {
+        if (conn == null) {
             return;
         }
 
@@ -101,7 +88,7 @@ public class SQLiteConnection {
                 {"M03", "20250003", "Lê Hoàng Cường", "0934567890", "cuong.lh@sis.hust.edu.vn", 3}
         };
 
-        try (PreparedStatement ps = connection.prepareStatement(insertMemberSql)) {
+        try (PreparedStatement ps = conn.prepareStatement(insertMemberSql)) {
             for (Object[] m : membersData) {
                 ps.setString(1, (String) m[0]);
                 ps.setString(2, (String) m[1]);
@@ -122,10 +109,10 @@ public class SQLiteConnection {
                 {"B01", "BOOK", "Lập trình Hướng đối tượng Java", "Trịnh Thành Trung", "978-604-1", "CNTT", 5, 4},
                 {"B02", "BOOK", "Cấu trúc dữ liệu và Giải thuật", "Đỗ Trung Tuấn", "978-604-2", "CNTT", 4, 4},
                 {"B03", "BOOK", "Giải tích 1", "Nguyễn Đình Trí", "978-604-3", "Toán học", 6, 6},
-                {"T01", "THESIS", "Nghiên cứu hệ thống gợi ý sách", "Nguyễn Minh Hiếu", "TS. Lê Văn A", 2025, 2, 1}
+                {"T01", "THESIS", "Nghiên cứu hệ thống gợi ý sách", "Nguyễn Minh Hiếu", "TS. Lê Văn A", "2025", 2, 1}
         };
 
-        try (PreparedStatement ps = connection.prepareStatement(insertDocSql)) {
+        try (PreparedStatement ps = conn.prepareStatement(insertDocSql)) {
             for (Object[] d : docsData) {
                 ps.setString(1, (String) d[0]);
                 ps.setString(2, (String) d[1]);
@@ -142,23 +129,22 @@ public class SQLiteConnection {
 
         // 3. Khởi tạo dữ liệu mẫu bảng loans chỉ khi bảng loans chưa có bản ghi nào
         String countLoansSql = "SELECT COUNT(*) FROM loans";
-        try (PreparedStatement countPs = connection.prepareStatement(countLoansSql);
+        try (PreparedStatement countPs = conn.prepareStatement(countLoansSql);
              ResultSet rs = countPs.executeQuery()) {
             if (rs.next() && rs.getInt(1) == 0) {
                 String insertLoanSql =
                         "INSERT INTO loans(member_id, document_id, borrow_date, due_date, return_date, status) " +
                                 "VALUES (?, ?, ?, ?, ?, ?)";
-                try (PreparedStatement ps = connection.prepareStatement(insertLoanSql)) {
                     // Phiếu đang mượn (đã trừ 1 ở available_qty của B01: 5 -> 4)
+                try (PreparedStatement ps = conn.prepareStatement(insertLoanSql)) {
                     ps.setString(1, "M01");
                     ps.setString(2, "B01");
                     ps.setString(3, "2026-11-20");
                     ps.setString(4, "2026-12-04");
-                    ps.setString(5, null);
+                    ps.setNull(5, Types.VARCHAR);
                     ps.setString(6, "BORROWED");
                     ps.addBatch();
 
-                    // Phiếu đã trả (không trừ tồn kho)
                     ps.setString(1, "M02");
                     ps.setString(2, "B02");
                     ps.setString(3, "2026-11-01");

@@ -235,7 +235,7 @@ public class LoanScreen {
                     String docId = r.getDocument() != null ? safeCsv(r.getDocument().getId()) : "";
                     String docTitle = r.getDocument() != null ? safeCsv(r.getDocument().getTitle()) : "";
                     String status = safeCsv(r.getStatus());
-                    String fine = String.valueOf(r.getFineAmount());
+                    String fine = String.valueOf(Math.round(r.getFineAmount()));
 
                     writer.write(loanId + "," + memberId + "," + memberName + ","
                             + docId + "," + docTitle + "," + status + "," + fine + "\n");
