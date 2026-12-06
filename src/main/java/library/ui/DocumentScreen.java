@@ -376,7 +376,10 @@ public class DocumentScreen extends Application {
         try {
             service.deleteDocument(selected.getId());
         } catch (LibraryException exception) {
-            showAlert(Alert.AlertType.ERROR, "Không thể xóa tài liệu", exception.getMessage());
+            String msg = exception.getMessage() != null && exception.getMessage().contains("FOREIGN KEY")
+                    ? "Không thể xóa tài liệu này vì đã có lịch sử phiếu mượn liên kết trong hệ thống."
+                    : exception.getMessage();
+            showAlert(Alert.AlertType.ERROR, "Không thể xóa tài liệu", msg);
             return;
         }
         refreshAfterChange("Xóa tài liệu thành công.");
