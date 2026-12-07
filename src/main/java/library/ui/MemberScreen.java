@@ -14,6 +14,7 @@ import library.model.Member;
 import library.service.LibraryException;
 import library.service.LibraryService;
 
+import java.util.List;
 import java.util.Optional;
 
 public class MemberScreen {
@@ -133,7 +134,7 @@ public class MemberScreen {
         // 6. Thanh công cụ phía trên (đồng bộ icon & màu CSS)
         TextField txtSearch = new TextField();
         txtSearch.setPromptText("Nhập mã thẻ, MSSV hoặc tên độc giả...");
-        txtSearch.setPrefWidth(250);
+        txtSearch.setPrefWidth(200);
 
         Button btnSearch = new Button("Tìm kiếm");
         btnSearch.setGraphic(Icons.search(14));
@@ -149,6 +150,12 @@ public class MemberScreen {
 
         Button btnDelete = new Button("Xóa độc giả");
         btnDelete.getStyleClass().add("btn-danger");
+
+        HBox.setHgrow(txtSearch, Priority.ALWAYS);
+
+        for (Button btn : List.of(btnSearch, btnRefresh, btnAdd, btnEdit, btnDelete)) {
+            btn.setMinWidth(Region.USE_PREF_SIZE);
+        }
 
         HBox topBar = new HBox(10, txtSearch, btnSearch, btnRefresh, btnAdd, btnEdit, btnDelete);
         topBar.setAlignment(Pos.CENTER_LEFT);

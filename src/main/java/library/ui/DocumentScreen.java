@@ -83,7 +83,11 @@ public class DocumentScreen extends Application {
         VBox sidebar = createSidebar(root, stage);
         root.setLeft(sidebar);
 
-        Scene scene = new Scene(root, 1020, 600);
+        javafx.geometry.Rectangle2D bounds = javafx.stage.Screen.getPrimary().getVisualBounds();
+        double initWidth = Math.min(1280, bounds.getWidth() * 0.9);
+        double initHeight = Math.min(760, bounds.getHeight() * 0.9);
+
+        Scene scene = new Scene(root, initWidth, initHeight);
         URL cssUrl = DocumentScreen.class.getResource(STYLESHEET_PATH);
         if (cssUrl != null) {
             scene.getStylesheets().add(cssUrl.toExternalForm());
@@ -91,9 +95,9 @@ public class DocumentScreen extends Application {
 
         stage.setTitle("Hệ thống Quản lý Thư viện");
         stage.setScene(scene);
-        stage.setMinWidth(880);
-        stage.setMinHeight(540);
-        stage.centerOnScreen();
+        stage.setMinWidth(900);
+        stage.setMinHeight(560);
+        stage.setMaximized(true);
         stage.show();
     }
 

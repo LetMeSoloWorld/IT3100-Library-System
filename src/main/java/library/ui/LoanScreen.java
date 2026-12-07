@@ -202,6 +202,27 @@ public class LoanScreen {
         tableView.getColumns().setAll(List.of(
                 colLoanId, colMember, colDoc, colBorrowDate, colDueDate, colReturnDate, colStatus, colFine
         ));
+        // chỉnh chút kích thước
+        colLoanId.setPrefWidth(78);
+        colLoanId.setMinWidth(72);
+
+        colMember.setPrefWidth(155);
+        colDoc.setPrefWidth(165);
+
+        colBorrowDate.setPrefWidth(98);
+        colBorrowDate.setMinWidth(95);
+
+        colDueDate.setPrefWidth(98);
+        colDueDate.setMinWidth(95);
+
+        colReturnDate.setPrefWidth(98);
+        colReturnDate.setMinWidth(95);
+
+        colStatus.setPrefWidth(112);
+        colStatus.setMinWidth(108);
+
+        colFine.setPrefWidth(105);
+        colFine.setMinWidth(95);
 
         // 3. Khu vực hiển thị thống kê quá hạn & tổng tiền phạt
         Label lblTotalCount = new Label("Tổng số phiếu: 0");

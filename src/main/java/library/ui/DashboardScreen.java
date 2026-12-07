@@ -109,7 +109,7 @@ import java.util.Objects;
             VBox docCard = createKpiCard("TÀI LIỆU", lblDocCount, lblDocNote, "kpi-value-primary", false);
             VBox memberCard = createKpiCard("ĐỘC GIẢ", lblMemberCount, new Label("Thành viên đã đăng ký"), null, false);
             VBox activeCard = createKpiCard("ĐANG MƯỢN", lblActiveLoans, new Label("Phiếu chưa hoàn trả"), null, false);
-            overdueCard = createKpiCard("QUÁ HẠN (OVERDUE)", lblOverdueLoans, new Label("Cần nhắc trả / thu phạt"), "kpi-value-danger", true);
+            overdueCard = createKpiCard("QUÁ HẠN", lblOverdueLoans, new Label("Cần nhắc trả / thu phạt"), "kpi-value-danger", true);
             VBox fineCard = createKpiCard("TỔNG TIỀN PHẠT", lblTotalFines, new Label("Lũy kế toàn bộ phiếu (đã thu & tạm tính)"), "kpi-value-danger", false);
 
             HBox row = new HBox(12, docCard, memberCard, activeCard, overdueCard, fineCard);
@@ -131,6 +131,9 @@ import java.util.Objects;
             }
 
             noteLabel.getStyleClass().add("kpi-note");
+
+            titleLbl.setWrapText(true);
+            noteLabel.setWrapText(true);
 
             VBox card = new VBox(6, titleLbl, valueLabel, noteLabel);
             card.getStyleClass().add("kpi-card");
@@ -305,7 +308,9 @@ import java.util.Objects;
             int maxVal = 1;
             for (Map.Entry<String, Integer> entry : borrowCounts.entrySet()) {
                 String fullLabel = entry.getKey();
-                String shortLabel = fullLabel.length() > 18 ? fullLabel.substring(0, 16) + "…" : fullLabel;
+                String shortLabel = fullLabel.contains(" - ")
+                        ? fullLabel.substring(0, fullLabel.indexOf(" - "))
+                        : (fullLabel.length() > 10 ? fullLabel.substring(0, 10) + "…" : fullLabel);
                 int count = entry.getValue() != null ? entry.getValue() : 0;
                 if (count > maxVal) {
                     maxVal = count;
