@@ -83,7 +83,7 @@ public class DocumentScreen extends Application {
         VBox sidebar = createSidebar(root, stage);
         root.setLeft(sidebar);
 
-        Scene scene = new Scene(root, 1180, 680);
+        Scene scene = new Scene(root, 1020, 600);
         URL cssUrl = DocumentScreen.class.getResource(STYLESHEET_PATH);
         if (cssUrl != null) {
             scene.getStylesheets().add(cssUrl.toExternalForm());
@@ -91,8 +91,9 @@ public class DocumentScreen extends Application {
 
         stage.setTitle("Hệ thống Quản lý Thư viện");
         stage.setScene(scene);
-        stage.setMinWidth(960);
-        stage.setMinHeight(620);
+        stage.setMinWidth(880);
+        stage.setMinHeight(540);
+        stage.centerOnScreen();
         stage.show();
     }
 
@@ -215,6 +216,9 @@ public class DocumentScreen extends Application {
         Label heading = new Label("QUẢN LÝ TÀI LIỆU");
         heading.getStyleClass().add("page-title");
 
+        Label subtitle = new Label("Tìm kiếm, thêm mới và cập nhật kho Sách / Luận văn của thư viện");
+        subtitle.getStyleClass().add("page-subtitle");
+
         Label hint = new Label("Chọn một dòng để sửa hoặc xóa. Bấm Làm mới form để thêm tài liệu.");
         hint.setWrapText(true);
         hint.getStyleClass().add("hint-label");
@@ -224,8 +228,7 @@ public class DocumentScreen extends Application {
         HBox actions = createActions();
         statusLabel.getStyleClass().add("status-label");
 
-        VBox content = new VBox(10,
-                heading, createSearchBar(), table, hint, form, actions, statusLabel);
+        VBox content = new VBox(10, heading, subtitle, createSearchBar(), table, hint, form, actions, statusLabel);
         content.setPadding(new Insets(16, 18, 14, 18));
         content.getStyleClass().add("content-pane");
         VBox.setVgrow(table, Priority.ALWAYS);
@@ -249,6 +252,9 @@ public class DocumentScreen extends Application {
         reloadButton.setOnAction(event -> {
             searchField.clear();
             loadDocuments();
+            if (table.getScene() != null) {
+                Toast.show(table.getScene().getWindow(), "Đã làm mới danh sách tài liệu!");
+            }
         });
 
         HBox searchBar = new HBox(10, searchField, searchButton, reloadButton);
@@ -511,6 +517,9 @@ public class DocumentScreen extends Application {
             table.getItems().setAll(service.getAllDocuments());
             table.refresh();
             statusLabel.setText(message + " Tổng cộng: " + table.getItems().size() + " tài liệu.");
+            if (table.getScene() != null) {
+                Toast.show(table.getScene().getWindow(), message);
+            }
         } catch (LibraryException exception) {
             statusLabel.setText(message + " Hãy bấm Tải lại để cập nhật bảng.");
             showAlert(Alert.AlertType.WARNING, "Chưa tải lại được bảng",

@@ -61,11 +61,11 @@ public class LoanScreen {
         // 1. Form mượn tài liệu và các nút thao tác
         TextField txtMemberId = new TextField();
         txtMemberId.setPromptText("Mã độc giả (VD: M001)");
-        txtMemberId.setPrefWidth(170);
+        txtMemberId.setPrefWidth(145);
 
         TextField txtDocumentId = new TextField();
         txtDocumentId.setPromptText("Mã tài liệu (VD: B001)");
-        txtDocumentId.setPrefWidth(170);
+        txtDocumentId.setPrefWidth(145);
 
         Button btnBorrow = new Button("Mượn tài liệu");
         btnBorrow.getStyleClass().add("btn-primary");
@@ -79,15 +79,24 @@ public class LoanScreen {
         Button btnFastForward15 = new Button("Tua +15 ngày");
         Button btnExportCsv = new Button("Xuất CSV quá hạn");
 
+        for (Button btn : List.of(btnBorrow, btnReturn, btnRefresh, btnFastForward15, btnExportCsv)) {
+            btn.setMinWidth(Region.USE_PREF_SIZE);
+        }
+
+        Label lblMember = new Label("Độc giả:");
+        lblMember.setMinWidth(Region.USE_PREF_SIZE);
+        Label lblDoc = new Label("Tài liệu:");
+        lblDoc.setMinWidth(Region.USE_PREF_SIZE);
+
         HBox formBox = new HBox(10,
-                new Label("Độc giả:"), txtMemberId,
-                new Label("Tài liệu:"), txtDocumentId,
-                btnBorrow, btnReturn, btnRefresh, btnFastForward15, btnExportCsv);
+                lblMember, txtMemberId,
+                lblDoc, txtDocumentId,
+                btnBorrow, btnReturn, btnRefresh);
         formBox.setAlignment(Pos.CENTER_LEFT);
         formBox.setPadding(new Insets(12));
         formBox.getStyleClass().add("card");
 
-        // Bộ lọc nhanh trạng thái phiếu mượn
+        // Bộ lọc nhanh trạng thái phiếu mượn + đẩy 2 nút tiện ích sang phải
         Button btnFilterAll = new Button("Tất cả");
         Button btnFilterBorrowed = new Button("Đang mượn");
         Button btnFilterOverdue = new Button("Quá hạn (OVERDUE)");
@@ -95,10 +104,16 @@ public class LoanScreen {
         List<Button> filterButtons = List.of(btnFilterAll, btnFilterBorrowed, btnFilterOverdue, btnFilterReturned);
         for (Button btn : filterButtons) {
             btn.getStyleClass().add("filter-pill");
+            btn.setMinWidth(Region.USE_PREF_SIZE);
         }
         btnFilterAll.getStyleClass().add("filter-pill-active");
 
-        HBox filterBox = new HBox(8, new Label("Lọc trạng thái:"), btnFilterAll, btnFilterBorrowed, btnFilterOverdue, btnFilterReturned);
+        Region filterSpacer = new Region();
+        HBox.setHgrow(filterSpacer, Priority.ALWAYS);
+
+        HBox filterBox = new HBox(8,
+                new Label("Lọc trạng thái:"), btnFilterAll, btnFilterBorrowed, btnFilterOverdue, btnFilterReturned,
+                filterSpacer, btnFastForward15, btnExportCsv);
         filterBox.setAlignment(Pos.CENTER_LEFT);
 
         // 2. Bảng danh sách phiếu mượn
@@ -266,7 +281,12 @@ public class LoanScreen {
             }
         });
 
-        btnRefresh.setOnAction(e -> reloadData.run());
+        btnRefresh.setOnAction(e -> {
+            reloadData.run();
+            if (root.getScene() != null) {
+                Toast.show(root.getScene().getWindow(), "Đã làm mới danh sách phiếu mượn!");
+            }
+        });
 
         // Sự kiện Tua nhanh +15 ngày (gọi nghiệp vụ simulateTimeTravel(15) của LibraryService)
         btnFastForward15.setOnAction(e -> {
