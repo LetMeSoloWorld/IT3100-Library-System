@@ -14,6 +14,7 @@ import library.model.Member;
 import library.service.LibraryException;
 import library.service.LibraryService;
 
+import java.util.List;
 import java.util.Optional;
 
 public class MemberScreen {
@@ -25,10 +26,16 @@ public class MemberScreen {
     }
 
     public Pane createContent() {
-        // TODO: Tạo và trả về bố cục (VBox/BorderPane) bằng code Java thuần chứa TableView<Member>,
-        // ô tìm kiếm và các nút Thêm, Sửa, Xóa độc giả (bắt LibraryException hiển thị lên Alert).
         BorderPane root = new BorderPane();
-        root.setPadding(new Insets(15));
+        root.setPadding(new Insets(18));
+        root.getStyleClass().add("content-pane");
+
+        // Tiêu đề và mô tả phụ (giống DashboardScreen & LoanScreen)
+        Label heading = new Label("QUẢN LÝ ĐỘC GIẢ");
+        heading.getStyleClass().add("page-title");
+
+        Label subtitle = new Label("Quản lý thông tin thành viên, theo dõi điểm tín nhiệm và hạn mức mượn thực tế");
+        subtitle.getStyleClass().add("page-subtitle");
 
         // 1. Tạo danh sách quan sát được (ObservableList) làm nguồn dữ liệu cho TableView
         ObservableList<Member> memberList = FXCollections.observableArrayList();
@@ -100,9 +107,10 @@ public class MemberScreen {
                 colMaxBooks, colScore, colRank
         );
 
-        // 5. Nhãn hiển thị chi tiết điểm tín nhiệm & hạn mức thực tế khi chọn một độc giả trên bảng
+        // 5. Nhãn hiển thị chi tiết điểm tín nhiệm & hạn mức thực tế (dùng class CSS để tự đổi màu Dark Mode)
         Label lblReputationDetail = new Label("Chọn một độc giả để xem chi tiết điểm tín nhiệm và hạn mức mượn thực tế.");
-        lblReputationDetail.setStyle("-fx-font-size: 13px; -fx-padding: 8 0 0 0; -fx-text-fill: #333333;");
+        lblReputationDetail.getStyleClass().add("status-label");
+        lblReputationDetail.setPadding(new Insets(10, 0, 0, 0));
 
         table.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             if (newSel == null) {
@@ -123,27 +131,44 @@ public class MemberScreen {
             }
         });
 
-        // 6. Thanh công cụ phía trên (Tìm kiếm + Các nút chức năng)
+        // 6. Thanh công cụ phía trên (đồng bộ icon & màu CSS)
         TextField txtSearch = new TextField();
         txtSearch.setPromptText("Nhập mã thẻ, MSSV hoặc tên độc giả...");
-        txtSearch.setPrefWidth(250);
+        txtSearch.setPrefWidth(200);
 
         Button btnSearch = new Button("Tìm kiếm");
+        btnSearch.setGraphic(Icons.search(14));
+        btnSearch.getStyleClass().add("btn-primary");
+
         Button btnRefresh = new Button("Làm mới");
+        btnRefresh.setGraphic(Icons.refresh(14));
+
         Button btnAdd = new Button("Thêm độc giả");
+        btnAdd.getStyleClass().add("btn-success");
+
         Button btnEdit = new Button("Sửa độc giả");
+
         Button btnDelete = new Button("Xóa độc giả");
+        btnDelete.getStyleClass().add("btn-danger");
+
+        HBox.setHgrow(txtSearch, Priority.ALWAYS);
+
+        for (Button btn : List.of(btnSearch, btnRefresh, btnAdd, btnEdit, btnDelete)) {
+            btn.setMinWidth(Region.USE_PREF_SIZE);
+        }
 
         HBox topBar = new HBox(10, txtSearch, btnSearch, btnRefresh, btnAdd, btnEdit, btnDelete);
         topBar.setAlignment(Pos.CENTER_LEFT);
-        topBar.setPadding(new Insets(0, 0, 15, 0));
+
+        // Bọc Tiêu đề + Mô tả phụ + Thanh nút vào chung 1 VBox để gắn vào vùng Top của BorderPane
+        VBox topContainer = new VBox(8, heading, subtitle, topBar);
+        topContainer.setPadding(new Insets(0, 0, 12, 0));
 
         // 7. Hàm tải lại dữ liệu từ Service vào bảng
         Runnable loadData = () -> {
             try {
                 memberList.setAll(service.getAllMembers());
                 table.refresh();
-                // nếu đổi sang nguồn dữ liệu tái dùng tham chiếu Member cũ, 2 cột tính động (colScore, colRank) có thể không tự tính lại khi bấm Làm mới.
             } catch (LibraryException e) {
                 showAlert(Alert.AlertType.ERROR, "Lỗi tải dữ liệu", e.getMessage());
             }
@@ -235,8 +260,8 @@ public class MemberScreen {
             }
         });
 
-        // 12. Gắn các thành phần vào BorderPane
-        root.setTop(topBar);
+        // 12. Gắn các thành phần vào BorderPane (thay topBar bằng topContainer)
+        root.setTop(topContainer);
         root.setCenter(table);
         root.setBottom(lblReputationDetail);
 

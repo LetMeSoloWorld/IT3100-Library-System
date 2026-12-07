@@ -1,5 +1,6 @@
 package library.ui;
 
+import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -24,6 +25,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.Node;
 import library.model.Document;
 import library.model.LoanRecord;
 import library.model.Member;
@@ -71,7 +73,12 @@ import java.util.Objects;
             Button refreshButton = new Button("Làm mới số liệu");
             refreshButton.setGraphic(Icons.refresh(15));
             refreshButton.getStyleClass().add("btn-primary");
-            refreshButton.setOnAction(e -> refresh());
+            refreshButton.setOnAction(e -> {
+                refresh();
+                if (refreshButton.getScene() != null) {
+                    Toast.show(refreshButton.getScene().getWindow(), "Đã làm mới số liệu tổng quan!");
+                }
+            });
 
             Region headerSpacer = new Region();
             HBox.setHgrow(headerSpacer, Priority.ALWAYS);
@@ -102,8 +109,8 @@ import java.util.Objects;
             VBox docCard = createKpiCard("TÀI LIỆU", lblDocCount, lblDocNote, "kpi-value-primary", false);
             VBox memberCard = createKpiCard("ĐỘC GIẢ", lblMemberCount, new Label("Thành viên đã đăng ký"), null, false);
             VBox activeCard = createKpiCard("ĐANG MƯỢN", lblActiveLoans, new Label("Phiếu chưa hoàn trả"), null, false);
-            overdueCard = createKpiCard("QUÁ HẠN (OVERDUE)", lblOverdueLoans, new Label("Cần nhắc trả / thu phạt"), "kpi-value-danger", true);
-            VBox fineCard = createKpiCard("TỔNG TIỀN PHẠT", lblTotalFines, new Label("Tính theo mức phạt từng loại"), "kpi-value-danger", false);
+            overdueCard = createKpiCard("QUÁ HẠN", lblOverdueLoans, new Label("Cần nhắc trả / thu phạt"), "kpi-value-danger", true);
+            VBox fineCard = createKpiCard("TỔNG TIỀN PHẠT", lblTotalFines, new Label("Lũy kế toàn bộ phiếu (đã thu & tạm tính)"), "kpi-value-danger", false);
 
             HBox row = new HBox(12, docCard, memberCard, activeCard, overdueCard, fineCard);
             for (VBox card : List.of(docCard, memberCard, activeCard, overdueCard, fineCard)) {
@@ -124,6 +131,9 @@ import java.util.Objects;
             }
 
             noteLabel.getStyleClass().add("kpi-note");
+
+            titleLbl.setWrapText(true);
+            noteLabel.setWrapText(true);
 
             VBox card = new VBox(6, titleLbl, valueLabel, noteLabel);
             card.getStyleClass().add("kpi-card");
@@ -154,9 +164,14 @@ import java.util.Objects;
             barCard.setMaxWidth(Double.MAX_VALUE);
 
             // 2. PieChart tình trạng phiếu mượn
+            // Trong createChartsRow() của DashboardScreen.java
             loanStatusPieChart.setTitle("Tỷ lệ trạng thái phiếu mượn");
             loanStatusPieChart.setAnimated(false);
-            loanStatusPieChart.setLabelsVisible(true);
+            loanStatusPieChart.setLabelsVisible(false);
+
+            loanStatusPieChart.setTitle("Tỷ lệ trạng thái phiếu mượn");
+            loanStatusPieChart.setAnimated(false);
+            loanStatusPieChart.setLabelsVisible(false);
             loanStatusPieChart.setMinHeight(260);
             loanStatusPieChart.setPrefHeight(280);
             loanStatusPieChart.setMinWidth(320);
@@ -293,7 +308,9 @@ import java.util.Objects;
             int maxVal = 1;
             for (Map.Entry<String, Integer> entry : borrowCounts.entrySet()) {
                 String fullLabel = entry.getKey();
-                String shortLabel = fullLabel.length() > 18 ? fullLabel.substring(0, 16) + "…" : fullLabel;
+                String shortLabel = fullLabel.contains(" - ")
+                        ? fullLabel.substring(0, fullLabel.indexOf(" - "))
+                        : (fullLabel.length() > 10 ? fullLabel.substring(0, 10) + "…" : fullLabel);
                 int count = entry.getValue() != null ? entry.getValue() : 0;
                 if (count > maxVal) {
                     maxVal = count;
@@ -336,6 +353,21 @@ import java.util.Objects;
             if (returnedSlice.getNode() != null) {
                 returnedSlice.getNode().setStyle("-fx-pie-color: #059669;");
             }
+
+            Platform.runLater(() -> {
+                for (Node node : loanStatusPieChart.lookupAll(".chart-legend-item")) {
+                    if (node instanceof Label legendLabel && legendLabel.getGraphic() != null) {
+                        String text = legendLabel.getText();
+                        if (text.startsWith("Đang mượn")) {
+                            legendLabel.getGraphic().setStyle("-fx-background-color: #2563eb;");
+                        } else if (text.startsWith("OVERDUE")) {
+                            legendLabel.getGraphic().setStyle("-fx-background-color: #dc2626;");
+                        } else if (text.startsWith("Đã trả")) {
+                            legendLabel.getGraphic().setStyle("-fx-background-color: #059669;");
+                        }
+                    }
+                }
+            });
         }
     }
     

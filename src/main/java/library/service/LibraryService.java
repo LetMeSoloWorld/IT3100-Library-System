@@ -68,18 +68,19 @@ public class LibraryService {
     }
 
     public void deleteDocument(String docId) throws LibraryException {
-        // TODO: Kiểm tra tài liệu tồn tại, sau đó duyệt repo.findAllLoans() để kiểm tra nếu tài liệu này
-        // đang có phiếu ở trạng thái "BORROWED" thì ném LibraryException chặn xóa; nếu an toàn mới gọi repo.deleteDocument(docId).
-        if (repo.findDocumentById(docId) == null) {
+        Document doc = repo.findDocumentById(docId);
+        if (doc == null) {
             throw new LibraryException("Không tìm thấy tài liệu mã '" + docId + "'!");
         }
-        List<LoanRecord> allLoans = repo.findAllLoans();
-        for (LoanRecord loan : allLoans) {
+        for (LoanRecord loan : repo.findAllLoans()) {
             if (loan.getDocument() != null
                     && loan.getDocument().getId().equalsIgnoreCase(docId)
                     && LoanRecord.STATUS_BORROWED.equalsIgnoreCase(loan.getStatus())) {
                 throw new LibraryException("Không thể xóa tài liệu '" + docId + "' vì đang có độc giả mượn chưa trả!");
             }
+        }
+        if (doc.getAvailableQty() < doc.getTotalQty()) {
+            throw new LibraryException("Không thể xóa tài liệu '" + docId + "' vì đang có bản được mượn!");
         }
         repo.deleteDocument(docId);
     }
