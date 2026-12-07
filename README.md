@@ -1,28 +1,114 @@
-# HỆ THỐNG QUẢN LÝ THƯ VIỆN (BTL IT3100 - HUST)
+# Hệ thống Quản lý Thư viện (IT3100 - OOP Project)
 
-## 1. Mục tiêu & Lộ trình 6 tuần (Tuần 7 -> Tuần 12)
-- **Đầu ra cuối kỳ (Tuần 12):** Ứng dụng Quản lý Thư viện có Giao diện đồ họa (JavaFX thuần code Java) + Cơ sở dữ liệu thật (SQLite) + Báo cáo UML.
-- **Chiến thuật triển khai (3 chặng):**
-    - **Chặng 1 (Hết Tuần 7):** Hoàn thiện các lớp thực thể (`model`), luật nghiệp vụ (`service`), kho lưu trữ trên RAM (`InMemoryRepository`) và chạy **Demo Console (`ConsoleUI`)**.
-    - **Chặng 2 (Tuần 8 - 10):** Ghép Cơ sở dữ liệu **SQLite (`SQLiteConnection`, `SQLiteRepository`)** và hoàn thiện xử lý ngoại lệ (`LibraryException`).
-    - **Chặng 3 (Tuần 10 - 11):** Xây dựng 3 màn hình **JavaFX (`DocumentScreen`, `MemberScreen`, `LoanScreen`)** và vẽ biểu đồ lớp **UML**.
+Ứng dụng desktop quản lý thư viện xây dựng bằng **Java 21**, **JavaFX** (pure Java UI, không FXML) và **SQLite (JDBC)** theo kiến trúc 3 lớp (UI – Service – Repository), phục vụ bài tập lớn học phần **Lập trình Hướng đối tượng (IT3100)** – Trường CNTT & TT (SOICT), Đại học Bách khoa Hà Nội.
 
-## 2. Kiến trúc 4 Package & Luồng chạy của 1 tính năng
-Luồng dữ liệu trong ứng dụng luôn đi theo một chiều duy nhất:
-`[1. ui (Màn hình Console / JavaFX)]` ---> gọi ---> `[2. service (Kiểm tra luật nghiệp vụ bằng Java)]` ---> gọi ---> `[3. repository (Lưu vào RAM hoặc SQLite)]`
-*(Trong đó `[4. model]` gồm `Document`, `Book`, `Thesis`, `Person`, `Member`, `LoanRecord` là các đối tượng dữ liệu được truyền qua lại giữa các tầng).*
+---
 
-## 3. Phân công phụ trách tổng thể (17 file .java cho 5 thành viên)
-| Thành viên | Phần phụ trách chính | Các file nắm giữ |
-| :--- | :--- | :--- |
-| **TV1 (Nhóm trưởng)** | Tài liệu (`Book`, `Thesis`) & Điều phối | `Main.java`, `Document.java`, `Book.java`, `Thesis.java`, `LibraryRepository.java`, Vùng 1 (Tài liệu) trong `LibraryService` & `SQLiteRepository` |
-| **TV2** | Mượn / Trả, Tính phạt & Transaction | `LoanRecord.java`, Vùng 3 (Mượn/Trả) trong `LibraryService`, `InMemoryRepository` & `SQLiteRepository` |
-| **TV3** | Độc giả (`Member`) | `Person.java`, `Member.java`, Vùng 2 (Độc giả) trong `LibraryService` & `SQLiteRepository`, `MemberScreen.java` |
-| **TV4** | Ngoại lệ, Kho RAM & Khung JavaFX | `LibraryException.java`, `InMemoryRepository.java` (CRUD & dữ liệu mẫu), Khung cửa sổ `DocumentScreen.java` |
-| **TV5** | Kết nối SQLite, Console, Thống kê & UML | `SQLiteConnection.java`, `ConsoleUI.java`, Hàm thống kê trong `LibraryService`, `LoanScreen.java`, Biểu đồ UML |
+## 1. Tính năng nổi bật
 
-## 4. Hướng dẫn bắt đầu & Nhiệm vụ từng tuần
-1. Mở **GitHub Desktop**, chọn nhánh chính **`master`**, bấm **Fetch/Pull origin** trước khi code.
-2. Mở file **`NhiemVu/Phancong.md`** để xem checklist nhiệm vụ của từng tuần.
-3. Chỉ mở và sửa các file `.java` trong **`src/main/java/library/...`** (Không mở thư mục `target/`).
-4. Trong mỗi hàm đều có hướng dẫn `// TODO:`. Khi viết code cho hàm nào, hãy xóa dòng `throw new UnsupportedOperationException("TODO");` của hàm đó đi.
+- **Quản lý Tài liệu (`DocumentScreen`):** Thêm, sửa, xóa, tìm kiếm thời gian thực cho 2 phân loại kế thừa từ `Document`:
+  - **Sách (`Book`):** Hạn mượn 14 ngày, phạt quá hạn 3.000 VNĐ/ngày.
+  - **Luận văn (`Thesis`):** Hạn mượn 7 ngày, phạt lũy tiến 10.000 VNĐ/ngày (3 ngày đầu) và 20.000 VNĐ/ngày (từ ngày thứ 4).
+  - Chặn xóa tài liệu khi đang có phiếu mượn chưa trả hoặc lệch tồn kho.
+- **Quản lý Độc giả & Điểm tín nhiệm (`MemberScreen`):**
+  - CRUD độc giả kèm validation dữ liệu và thông báo nổi (`Toast`).
+  - Tự động tính **Điểm tín nhiệm** và phân hạng (*Uy tín / Bình thường / Cảnh cáo*), tự động điều chỉnh hạn mức mượn thực tế và **khóa quyền mượn Luận văn** khi điểm dưới 80.
+- **Quản lý Mượn / Trả (`LoanScreen`):**
+  - Lập phiếu mượn, tiếp nhận trả sách và tính tiền phạt đa hình theo từng loại tài liệu (đảm bảo toàn vẹn giao dịch SQLite Transaction).
+  - Bộ lọc nhanh trạng thái (`Tất cả`, `Đang mượn`, `Quá hạn (OVERDUE)`, `Đã trả`) và tô đỏ nổi bật các phiếu quá hạn.
+  - **Tua thời gian (+15 ngày):** Giả lập kiểm thử nhanh các kịch bản quá hạn và tính phạt.
+  - **Xuất báo cáo CSV:** Xuất danh sách phiếu quá hạn hỗ trợ UTF-8 BOM (mở trực tiếp trên Excel không lỗi phông tiếng Việt).
+- **Tổng quan & Biểu đồ (`DashboardScreen`):** Hiển thị 5 thẻ KPI thời gian thực, `BarChart` lượt mượn theo tài liệu (kèm Tooltip chi tiết), `PieChart` cơ cấu trạng thái phiếu mượn và bảng phiếu quá hạn cần xử lý.
+- **Giao diện hiện đại:** Hỗ trợ chuyển đổi **Light / Dark Mode** linh hoạt bằng `style.css` và bộ icon vector thuần JavaFX (`Icons`).
+
+---
+
+## 2. Kiến trúc dự án
+
+Dự án áp dụng kiến trúc 3 lớp kết hợp Repository Pattern, cho phép hoán đổi linh hoạt giữa `SQLiteRepository` (lưu trữ bền vững) và `InMemoryRepository` (chạy kiểm thử đơn vị nhanh):
+
+```text
+src/
+├── main/
+│   ├── java/library/
+│   │   ├── Main.java                      # Điểm khởi chạy (mặc định JavaFX + SQLite)
+│   │   ├── model/                         # Lớp thực thể & kế thừa OOP
+│   │   │   ├── Document.java (abstract), Book.java, Thesis.java
+│   │   │   ├── Person.java (abstract), Member.java
+│   │   │   └── LoanRecord.java
+│   │   ├── repository/                    # Tầng truy xuất dữ liệu
+│   │   │   ├── LibraryRepository.java (interface)
+│   │   │   ├── SQLiteConnection.java      # Kết nối JDBC, tạo bảng & seed dữ liệu mẫu
+│   │   │   ├── SQLiteRepository.java      # Triển khai SQLite (PreparedStatement & Transaction)
+│   │   │   └── InMemoryRepository.java    # Triển khai trên RAM phục vụ JUnit
+│   │   ├── service/                       # Tầng nghiệp vụ & ngoại lệ
+│   │   │   ├── LibraryService.java
+│   │   │   └── LibraryException.java
+│   │   └── ui/                            # Tầng giao diện JavaFX & Console
+│   │       ├── DocumentScreen.java        # Cửa sổ chính, Sidebar & quản lý tài liệu
+│   │       ├── DashboardScreen.java       # KPI & biểu đồ BarChart / PieChart
+│   │       ├── MemberScreen.java          # Quản lý độc giả & tín nhiệm
+│   │       ├── LoanScreen.java            # Mượn/Trả, lọc, tua ngày & xuất CSV
+│   │       ├── ConsoleUI.java             # Giao diện dòng lệnh dự phòng
+│   │       ├── Icons.java                 # Icon vector SVGPath
+│   │       └── Toast.java                 # Thông báo nổi
+│   └── resources/library/ui/
+│       └── style.css                      # Stylesheet Light / Dark Mode
+└── test/java/library/service/
+    └── LibraryServiceTest.java            # 15 ca kiểm thử tự động JUnit 5
+
+```
+
+---
+
+## 3. Công nghệ sử dụng
+
+* **Ngôn ngữ:** Java 21 (JDK 21)
+* **Giao diện:** JavaFX + CSS (Pure Java UI)
+* **Cơ sở dữ liệu:** SQLite (`sqlite-jdbc`)
+* **Quản lý build & kiểm thử:** Apache Maven, JUnit 5
+
+---
+
+## 4. Hướng dẫn cài đặt và chạy
+
+### Yêu cầu môi trường
+
+* JDK 21 trở lên
+* Apache Maven 3.8+ (hoặc chạy trực tiếp trong IntelliJ IDEA)
+
+### Khởi chạy ứng dụng
+
+```bash
+# Chạy giao diện JavaFX với SQLite mặc định (tự tạo file library.sqlite kèm dữ liệu mẫu)
+mvn javafx:run
+
+```
+
+Các chế độ khởi chạy khác từ `library.Main`:
+
+* Chạy bằng dữ liệu trên RAM (không ghi SQLite): truyền tham số `--in-memory`
+* Chạy giao diện dòng lệnh (Console): truyền tham số `--console`
+
+### Chạy kiểm thử tự động (JUnit 5)
+
+```bash
+mvn clean test
+
+```
+
+Kết quả kỳ vọng: `Tests run: 15, Failures: 0, Errors: 0, Skipped: 0`.
+
+> **Lưu ý dữ liệu mẫu:** Lần chạy đầu tiên (khi chưa có file `library.sqlite`), hệ thống tự động khởi tạo 10 tài liệu (7 Sách, 3 Luận văn), 5 độc giả đủ 3 hạng tín nhiệm (*Uy tín, Bình thường, Cảnh cáo*) và 9 phiếu mượn ở đủ 3 trạng thái. Để reset về dữ liệu gốc, đóng ứng dụng và xóa file `library.sqlite`.
+
+---
+
+## 5. Thành viên thực hiện
+
+| STT | Vai trò | Họ và tên | MSSV | Phụ trách chính |
+| --- | --- | --- | --- | --- |
+| 1 | TV1 (Nhóm trưởng) | *(Điền tên)* | *(MSSV)* | Kiến trúc, `SQLiteRepository`, tích hợp, kiểm thử & UI |
+| 2 | TV2 | *(Điền tên)* | *(MSSV)* | *(Điền phần việc)* |
+| 3 | TV3 | *(Điền tên)* | *(MSSV)* | *(Điền phần việc)* |
+| 4 | TV4 | *(Điền tên)* | *(MSSV)* | *(Điền phần việc)* |
+| 5 | TV5 | *(Điền tên)* | *(MSSV)* | *(Điền phần việc)* |
