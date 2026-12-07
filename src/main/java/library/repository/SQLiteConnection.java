@@ -4,6 +4,7 @@ package library.repository;
 import library.service.LibraryException;
 
 import java.sql.*;
+import java.time.LocalDate;
 
 public class SQLiteConnection {
     private static final String DB_URL = "jdbc:sqlite:library.sqlite";
@@ -30,10 +31,10 @@ public class SQLiteConnection {
 
     private static void initDatabase(Connection conn) throws SQLException {
         // TODO: Chạy lệnh PRAGMA foreign_keys = ON, tạo 3 bảng (documents, members, loans) bằng CREATE TABLE IF NOT EXISTS,
-        try(var statement = conn.createStatement()) {
+        try (var statement = conn.createStatement()) {
             statement.execute("PRAGMA foreign_keys=ON;");
 
-            statement.execute("CREATE TABLE IF NOT EXISTS documents("+
+            statement.execute("CREATE TABLE IF NOT EXISTS documents(" +
                     "id TEXT PRIMARY KEY, " +
                     "doc_type TEXT, " +
                     "title TEXT, " +
@@ -78,14 +79,16 @@ public class SQLiteConnection {
             return;
         }
 
-        // 1. Khởi tạo dữ liệu mẫu bảng members
+        // 1. Khởi tạo dữ liệu mẫu bảng members (5 độc giả)
         String insertMemberSql =
                 "INSERT OR IGNORE INTO members(id, student_code, full_name, phone, email, max_books) " +
                         "VALUES (?, ?, ?, ?, ?, ?)";
         Object[][] membersData = {
                 {"M01", "20250001", "Nguyễn Văn An", "0912345678", "an.nv@sis.hust.edu.vn", 5},
                 {"M02", "20250002", "Trần Thị Bình", "0923456789", "binh.tt@sis.hust.edu.vn", 5},
-                {"M03", "20250003", "Lê Hoàng Cường", "0934567890", "cuong.lh@sis.hust.edu.vn", 3}
+                {"M03", "20250003", "Lê Hoàng Cường", "0934567890", "cuong.lh@sis.hust.edu.vn", 3},
+                {"M04", "20250004", "Phạm Minh Đức", "0945678901", "duc.pm@sis.hust.edu.vn", 4},
+                {"M05", "20250005", "Vũ Thu Hà", "0956789012", "ha.vt@sis.hust.edu.vn", 4}
         };
 
         try (PreparedStatement ps = conn.prepareStatement(insertMemberSql)) {
@@ -101,15 +104,22 @@ public class SQLiteConnection {
             ps.executeBatch();
         }
 
-        // 2. Khởi tạo dữ liệu mẫu bảng documents (khớp cột total_qty và available_qty)
+        // 2. Khởi tạo dữ liệu mẫu bảng documents (10 tài liệu: 7 Sách, 3 Luận văn)
+        // available_qty đã trừ khớp với 4 phiếu đang ở trạng thái BORROWED bên dưới (B01: -2, B03: -1, T01: -1)
         String insertDocSql =
                 "INSERT OR IGNORE INTO documents(id, doc_type, title, author, extra_1, extra_2, total_qty, available_qty) " +
                         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         Object[][] docsData = {
-                {"B01", "BOOK", "Lập trình Hướng đối tượng Java", "Trịnh Thành Trung", "978-604-1", "CNTT", 5, 4},
+                {"B01", "BOOK", "Lập trình Hướng đối tượng Java", "Trịnh Thành Trung", "978-604-1", "CNTT", 5, 3},
                 {"B02", "BOOK", "Cấu trúc dữ liệu và Giải thuật", "Đỗ Trung Tuấn", "978-604-2", "CNTT", 4, 4},
-                {"B03", "BOOK", "Giải tích 1", "Nguyễn Đình Trí", "978-604-3", "Toán học", 6, 6},
-                {"T01", "THESIS", "Nghiên cứu hệ thống gợi ý sách", "Nguyễn Minh Hiếu", "TS. Lê Văn A", "2025", 2, 1}
+                {"B03", "BOOK", "Giải tích 1", "Nguyễn Đình Trí", "978-604-3", "Toán học", 6, 5},
+                {"B04", "BOOK", "Kiến trúc máy tính", "David A. Patterson", "978-604-4", "CNTT", 4, 4},
+                {"B05", "BOOK", "Xác suất thống kê", "Tống Đình Quỳ", "978-604-5", "Toán học", 5, 5},
+                {"B06", "BOOK", "Hệ cơ sở dữ liệu", "Abraham Silberschatz", "978-604-6", "CNTT", 4, 4},
+                {"B07", "BOOK", "Mạng máy tính", "James F. Kurose", "978-604-7", "CNTT", 3, 3},
+                {"T01", "THESIS", "Nghiên cứu hệ thống gợi ý sách", "Nguyễn Minh Hiếu", "TS. Lê Văn A", "2025", 2, 1},
+                {"T02", "THESIS", "Ứng dụng Deep Learning trong ảnh y khoa", "Phạm Quang Huy", "PGS.TS. Trần Văn B", "2025", 2, 2},
+                {"T03", "THESIS", "Tối ưu hóa định tuyến mạng cảm biến IoT", "Đỗ Lan Anh", "TS. Nguyễn Thị C", "2026", 2, 2}
         };
 
         try (PreparedStatement ps = conn.prepareStatement(insertDocSql)) {
@@ -127,32 +137,49 @@ public class SQLiteConnection {
             ps.executeBatch();
         }
 
-        // 3. Khởi tạo dữ liệu mẫu bảng loans chỉ khi bảng loans chưa có bản ghi nào
+        // 3. Khởi tạo dữ liệu mẫu bảng loans (9 phiếu: 5 RETURNED, 2 BORROWED đúng hạn, 2 OVERDUE)
         String countLoansSql = "SELECT COUNT(*) FROM loans";
         try (PreparedStatement countPs = conn.prepareStatement(countLoansSql);
              ResultSet rs = countPs.executeQuery()) {
             if (rs.next() && rs.getInt(1) == 0) {
+                LocalDate today = LocalDate.now();
                 String insertLoanSql =
                         "INSERT INTO loans(member_id, document_id, borrow_date, due_date, return_date, status) " +
                                 "VALUES (?, ?, ?, ?, ?, ?)";
-                    // Phiếu đang mượn (đã trừ 1 ở available_qty của B01: 5 -> 4)
+
+                String[][] loansData = {
+                        // M01: 1 OVERDUE (B01, quá hạn 4 ngày) + 1 RETURNED muộn (B04) -> 70 điểm (Cảnh cáo)
+                        {"M01", "B01", today.minusDays(18).toString(), today.minusDays(4).toString(), null, "BORROWED"},
+                        {"M01", "B04", today.minusDays(35).toString(), today.minusDays(21).toString(), today.minusDays(18).toString(), "RETURNED"},
+
+                        // M02: 4 RETURNED đúng hạn + 1 BORROWED đúng hạn (B03) -> 120 điểm (Uy tín)
+                        {"M02", "B02", today.minusDays(40).toString(), today.minusDays(26).toString(), today.minusDays(28).toString(), "RETURNED"},
+                        {"M02", "B01", today.minusDays(30).toString(), today.minusDays(16).toString(), today.minusDays(18).toString(), "RETURNED"},
+                        {"M02", "B02", today.minusDays(22).toString(), today.minusDays(8).toString(), today.minusDays(10).toString(), "RETURNED"},
+                        {"M02", "T02", today.minusDays(15).toString(), today.minusDays(8).toString(), today.minusDays(9).toString(), "RETURNED"},
+                        {"M02", "B03", today.minusDays(3).toString(), today.plusDays(11).toString(), null, "BORROWED"},
+
+                        // M03: 1 BORROWED đúng hạn (B01) -> 100 điểm (Bình thường)
+                        {"M03", "B01", today.minusDays(2).toString(), today.plusDays(12).toString(), null, "BORROWED"},
+
+                        // M04: 1 OVERDUE Luận văn (T01, quá hạn 3 ngày) -> 85 điểm (Bình thường)
+                        {"M04", "T01", today.minusDays(10).toString(), today.minusDays(3).toString(), null, "BORROWED"}
+                };
+
                 try (PreparedStatement ps = conn.prepareStatement(insertLoanSql)) {
-                    ps.setString(1, "M01");
-                    ps.setString(2, "B01");
-                    ps.setString(3, "2026-11-20");
-                    ps.setString(4, "2026-12-04");
-                    ps.setNull(5, Types.VARCHAR);
-                    ps.setString(6, "BORROWED");
-                    ps.addBatch();
-
-                    ps.setString(1, "M02");
-                    ps.setString(2, "B02");
-                    ps.setString(3, "2026-11-01");
-                    ps.setString(4, "2026-11-15");
-                    ps.setString(5, "2026-11-14");
-                    ps.setString(6, "RETURNED");
-                    ps.addBatch();
-
+                    for (String[] l : loansData) {
+                        ps.setString(1, l[0]);
+                        ps.setString(2, l[1]);
+                        ps.setString(3, l[2]);
+                        ps.setString(4, l[3]);
+                        if (l[4] == null) {
+                            ps.setNull(5, Types.VARCHAR);
+                        } else {
+                            ps.setString(5, l[4]);
+                        }
+                        ps.setString(6, l[5]);
+                        ps.addBatch();
+                    }
                     ps.executeBatch();
                 }
             }
