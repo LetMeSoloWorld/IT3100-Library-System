@@ -113,4 +113,4 @@ Kết quả kỳ vọng: `Tests run: 15, Failures: 0, Errors: 0, Skipped: 0`.
 | 2 | **Nguyễn Thái Minh** | 202516431 | Cài đặt nghiệp vụ Mượn/Trả (Vùng 3); SQLite Vùng 3 (`loans` & JDBC Transaction); soạn kịch bản demo & thuyết trình Record MS Teams. |
 | 3 | **Cao Thanh Hiếu** | 202516371 | Cài đặt thực thể `Person`/`Member`; SQLite Vùng 2 (`members`); giao diện `MemberScreen` & thiết kế Slide bảo vệ. |
 | 4 | **Bùi Tuấn Nghĩa** | 202516446 | **UI Lead** — Thiết kế sơ đồ UML (Use Case, Class Diagram); giao diện `DocumentScreen`, `DashboardScreen` & hệ thống định kiểu `style.css` (Light/Dark Mode). |
-| 5 | **Đoàn Xuân Băng** | 202516321 | Cài đặt `SQLiteConnection` (khởi tạo lược đồ 3 bảng & dữ liệu mẫu); giao diện `LoanScreen`; tài liệu thiết kế CSDL, kiểm thử tích hợp & thuyết trình Slide bảo vệ. |
+| 5 | **Đoàn Xuân Bảng** | 202516321 | Cài đặt `SQLiteConnection` (khởi tạo lược đồ 3 bảng & dữ liệu mẫu); giao diện `LoanScreen`; tài liệu thiết kế CSDL, kiểm thử tích hợp & thuyết trình Slide bảo vệ. |
