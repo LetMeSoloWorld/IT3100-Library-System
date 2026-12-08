@@ -16,3 +16,6 @@ out/
 
 .DS_Store
 Thumbs.db
+
+# Chặn file CSV xuất thử nghiệm
+*.csv

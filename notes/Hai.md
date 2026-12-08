@@ -1,1 +1,0 @@
-File ghi chú của nhóm trưởng
