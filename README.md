@@ -105,7 +105,7 @@ Kết quả kỳ vọng: `Tests run: 15, Failures: 0, Errors: 0, Skipped: 0`.
 
 ## 5. Thành viên thực hiện
 
-## 5. Thành viên & Phân công công việc (Nhóm 5)
+## 5. Thành viên & Phân công công việc (Nhóm 16)
 
 | STT | Họ và tên | MSSV | Vai trò & Nhiệm vụ chính |
 | :---: | :--- | :---: | :--- |
