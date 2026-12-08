@@ -105,10 +105,12 @@ Kết quả kỳ vọng: `Tests run: 15, Failures: 0, Errors: 0, Skipped: 0`.
 
 ## 5. Thành viên thực hiện
 
-| STT | Vai trò | Họ và tên | MSSV | Phụ trách chính |
-| --- | --- | --- | --- | --- |
-| 1 | TV1 (Nhóm trưởng) | *(Điền tên)* | *(MSSV)* | Kiến trúc, `SQLiteRepository`, tích hợp, kiểm thử & UI |
-| 2 | TV2 | *(Điền tên)* | *(MSSV)* | *(Điền phần việc)* |
-| 3 | TV3 | *(Điền tên)* | *(MSSV)* | *(Điền phần việc)* |
-| 4 | TV4 | *(Điền tên)* | *(MSSV)* | *(Điền phần việc)* |
-| 5 | TV5 | *(Điền tên)* | *(MSSV)* | *(Điền phần việc)* |
+## 5. Thành viên & Phân công công việc (Nhóm 5)
+
+| STT | Họ và tên | MSSV | Vai trò & Nhiệm vụ chính |
+| :---: | :--- | :---: | :--- |
+| 1 | **Nguyễn Hoàng Hải** | 202516366 | **Nhóm trưởng** — Thiết kế kiến trúc 3 lớp (`UI – Service – Repository`), dựng khung Maven/Git; SQLite Vùng 1 (`documents`); kiểm thử đơn vị JUnit 5 (15/15 test); tích hợp hệ thống, hoàn thiện UI/CSS & chủ biên Báo cáo. |
+| 2 | **Nguyễn Thái Minh** | 202516431 | Cài đặt nghiệp vụ Mượn/Trả (Vùng 3); SQLite Vùng 3 (`loans` & JDBC Transaction); soạn kịch bản demo & thuyết trình Record MS Teams. |
+| 3 | **Cao Thanh Hiếu** | 202516371 | Cài đặt thực thể `Person`/`Member`; SQLite Vùng 2 (`members`); giao diện `MemberScreen` & thiết kế Slide bảo vệ. |
+| 4 | **Bùi Tuấn Nghĩa** | 202516446 | **UI Lead** — Thiết kế sơ đồ UML (Use Case, Class Diagram); giao diện `DocumentScreen`, `DashboardScreen` & hệ thống định kiểu `style.css` (Light/Dark Mode). |
+| 5 | **Đoàn Xuân Băng** | 202516321 | Cài đặt `SQLiteConnection` (khởi tạo lược đồ 3 bảng & dữ liệu mẫu); giao diện `LoanScreen`; tài liệu thiết kế CSDL, kiểm thử tích hợp & thuyết trình Slide bảo vệ. |
