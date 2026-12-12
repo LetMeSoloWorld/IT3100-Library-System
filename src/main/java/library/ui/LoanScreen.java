@@ -60,11 +60,11 @@ public class LoanScreen {
 
         // 1. Form mượn tài liệu và các nút thao tác
         TextField txtMemberId = new TextField();
-        txtMemberId.setPromptText("Mã độc giả (VD: M001)");
+        txtMemberId.setPromptText("Mã độc giả (VD: M01)");
         txtMemberId.setPrefWidth(145);
 
         TextField txtDocumentId = new TextField();
-        txtDocumentId.setPromptText("Mã tài liệu (VD: B001)");
+        txtDocumentId.setPromptText("Mã tài liệu (VD: B01)");
         txtDocumentId.setPrefWidth(145);
 
         Button btnBorrow = new Button("Mượn tài liệu");

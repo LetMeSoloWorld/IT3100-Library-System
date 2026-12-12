@@ -11,9 +11,7 @@ public class Toast {
 
     public static void show(Window owner, String message) {
         if (owner == null || !owner.isShowing() || message == null || message.isBlank()) return;
-        // Mới chặn owner == null, chưa chặn !owner.isShowing(). Với MemberScreen thì an toàn vì chỉ gọi khi bấm nút,
-        // nhưng nếu màn hình khác gọi Toast.show(...) lúc Stage chưa hiện xong sẽ lỗi vị trí hoặc crash.
-
+        
         Popup popup = new Popup();
         popup.setAutoFix(true);
         popup.setAutoHide(true);
