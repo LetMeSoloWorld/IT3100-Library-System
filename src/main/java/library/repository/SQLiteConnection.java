@@ -30,7 +30,6 @@ public class SQLiteConnection {
     }
 
     private static void initDatabase(Connection conn) throws SQLException {
-        // TODO: Chạy lệnh PRAGMA foreign_keys = ON, tạo 3 bảng (documents, members, loans) bằng CREATE TABLE IF NOT EXISTS,
         try (var statement = conn.createStatement()) {
             statement.execute("PRAGMA foreign_keys=ON;");
 
@@ -187,7 +186,6 @@ public class SQLiteConnection {
     }
 
     public static void closeConnection() {
-        // TODO: Kiểm tra nếu connection khác null thì đóng kết nối khi thoát chương trình.
         if (connection != null) {
             try {
                 if (!connection.isClosed()) {

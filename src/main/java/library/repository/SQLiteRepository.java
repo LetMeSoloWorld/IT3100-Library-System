@@ -21,14 +21,11 @@ import java.sql.Types;
 public class SQLiteRepository implements LibraryRepository {
 
     public SQLiteRepository() {
-        // TODO: Khởi tạo đối tượng SQLiteRepository
     }
 
     // ==================== VÙNG 1: BẢNG DOCUMENTS (TV1) ====================
 
     private Document mapRowToDocument(ResultSet rs) throws SQLException {
-        // TODO: Đọc các cột từ ResultSet; nếu doc_type là "THESIS" thì tạo đối tượng Thesis,
-        // ngược lại tạo đối tượng Book và trả về dưới kiểu lớp cha Document (Upcasting).
         String id = rs.getString("id");
         String type = rs.getString("doc_type");
         String title = rs.getString("title");
@@ -52,8 +49,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public List<Document> findAllDocuments() throws LibraryException {
-        // TODO: Chạy câu lệnh SELECT * FROM documents qua PreparedStatement và trả về danh sách Document.
-        // Lưu ý: Không đóng Connection trong try-with-resources, chỉ đóng PreparedStatement và ResultSet.
         List<Document> list = new ArrayList<>();
         String sql = "SELECT * FROM documents";
         // Chỉ đặt PreparedStatement và ResultSet vào try-with-resources để không làm đóng mất kết nối chung
@@ -70,7 +65,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public Document findDocumentById(String id) throws LibraryException {
-        // TODO: Chạy SELECT ... FROM documents WHERE id = ? qua PreparedStatement và trả về Document tìm được.
         String sql = "SELECT * FROM documents WHERE id = ?";
         try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
             pstmt.setString(1, id);
@@ -87,7 +81,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public List<Document> searchDocuments(String keyword) throws LibraryException {
-        // TODO: Chạy SELECT ... FROM documents WHERE title LIKE ? OR author LIKE ? với tham số "%keyword%".
         List<Document> list = new ArrayList<>();
         String sql = "SELECT * FROM documents WHERE title LIKE ? OR author LIKE ?";
         try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
@@ -107,8 +100,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public void saveDocument(Document doc) throws LibraryException {
-        // TODO: Chạy INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?, ?) qua PreparedStatement.
-        // Dùng instanceof để lấy thêm thông tin riêng của Book (isbn, category) hoặc Thesis (advisor, defenseYear).
         String sql = "INSERT INTO documents (id, doc_type, title, author, extra_1, extra_2, total_qty, available_qty) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
             pstmt.setString(1, doc.getId());
@@ -137,7 +128,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public void updateDocument(Document doc) throws LibraryException {
-        // TODO: Chạy UPDATE documents SET ... WHERE id = ? qua PreparedStatement để cập nhật thông tin tài liệu.
         String sql = "UPDATE documents SET title = ?, author = ?, extra_1 = ?, extra_2 = ?, total_qty = ?, available_qty = ? WHERE id = ?";
         try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
             pstmt.setString(1, doc.getTitle());
@@ -165,7 +155,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public void deleteDocument(String id) throws LibraryException {
-        // TODO: Chạy DELETE FROM documents WHERE id = ? qua PreparedStatement.
         String sql = "DELETE FROM documents WHERE id = ?";
         try (PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
             pstmt.setString(1, id);
@@ -178,7 +167,6 @@ public class SQLiteRepository implements LibraryRepository {
     // ==================== VÙNG 2: BẢNG MEMBERS (TV3) ====================
 
     private Member mapRowToMember(ResultSet rs) throws SQLException {
-        // TODO: Đọc các cột từ ResultSet của bảng members và khởi tạo đối tượng Member.
         String id = rs.getString("id");
         String studentCode = rs.getString("student_code");
         String fullName = rs.getString("full_name");
@@ -190,7 +178,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public List<Member> findAllMembers() throws LibraryException {
-        // TODO: Chạy SELECT * FROM members qua PreparedStatement và trả về danh sách Member.
         List<Member> members = new java.util.ArrayList<>();
         String sql = "SELECT * FROM members";
         // Chỉ đặt PreparedStatement và ResultSet vào try-with-resources để không làm đóng mất kết nối chung
@@ -207,7 +194,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public Member findMemberById(String id) throws LibraryException {
-        // TODO: Chạy SELECT ... FROM members WHERE id = ? qua PreparedStatement và trả về Member.
         String sql = "SELECT * FROM members WHERE id = ?";
         try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
             pstmt.setString(1, id);
@@ -224,7 +210,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public List<Member> searchMembers(String keyword) throws LibraryException {
-        // TODO: Chạy SELECT ... FROM members WHERE full_name LIKE ? OR student_code LIKE ? với "%keyword%".
         List<Member> members = new java.util.ArrayList<>();
         String sql = "SELECT * FROM members WHERE full_name LIKE ? OR student_code LIKE ?";
         try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
@@ -244,7 +229,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public void saveMember(Member member) throws LibraryException {
-        // TODO: Chạy INSERT INTO members VALUES (?, ?, ?, ?, ?, ?) qua PreparedStatement.
         String sql = "INSERT INTO members (id, student_code, full_name, phone, email, max_books) VALUES (?, ?, ?, ?, ?, ?)";
         try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
             pstmt.setString(1, member.getId());
@@ -261,7 +245,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public void updateMember(Member member) throws LibraryException {
-        // TODO: Chạy UPDATE members SET ... WHERE id = ? qua PreparedStatement.
         String sql = "UPDATE members SET student_code = ?, full_name = ?, phone = ?, email = ?, max_books = ? WHERE id = ?";
         try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
             pstmt.setString(1, member.getStudentCode());
@@ -278,7 +261,6 @@ public class SQLiteRepository implements LibraryRepository {
 
     @Override
     public void deleteMember(String id) throws LibraryException {
-        // TODO: Chạy DELETE FROM members WHERE id = ? qua PreparedStatement.
         String sql = "DELETE FROM members WHERE id = ?";
         try (java.sql.PreparedStatement pstmt = SQLiteConnection.getConnection().prepareStatement(sql)) {
             pstmt.setString(1, id);

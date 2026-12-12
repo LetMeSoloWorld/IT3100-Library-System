@@ -323,7 +323,18 @@ public class LoanScreen {
         });
 
         // Sự kiện Xuất CSV (chỉ lọc và xuất các phiếu đang quá hạn)
+        // Sự kiện Xuất CSV (lấy trực tiếp toàn bộ phiếu đang quá hạn từ Service, không phụ thuộc bộ lọc bảng)
         btnExportCsv.setOnAction(e -> {
+            if (service == null) return;
+
+            List<LoanRecord> overdueLoans;
+            try {
+                overdueLoans = service.getOverdueLoans();
+            } catch (LibraryException ex) {
+                showAlert(Alert.AlertType.ERROR, "Lỗi tải dữ liệu", ex.getMessage());
+                return;
+            }
+
             FileChooser fileChooser = new FileChooser();
             fileChooser.setTitle("Lưu danh sách phiếu mượn quá hạn (CSV)");
             fileChooser.setInitialFileName("overdue_loans.csv");
@@ -340,8 +351,8 @@ public class LoanScreen {
                 writer.write("MaPhieu,MaDocGia,TenDocGia,MaTaiLieu,TenTaiLieu,TrangThai,TienPhat\n");
 
                 int exportedCount = 0;
-                for (LoanRecord r : loanItems) {
-                    if (r == null || !isActiveOverdue(r)) continue;
+                for (LoanRecord r : overdueLoans) {
+                    if (r == null) continue;
 
                     String loanId = String.valueOf(r.getLoanId());
                     String memberId = r.getBorrower() != null ? safeCsv(r.getBorrower().getId()) : "";

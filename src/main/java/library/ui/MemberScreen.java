@@ -21,7 +21,6 @@ public class MemberScreen {
     private LibraryService service;
 
     public MemberScreen(LibraryService service) {
-        // TODO: Lưu tham chiếu tới đối tượng LibraryService để gọi các nghiệp vụ độc giả.
         this.service = service;
     }
 

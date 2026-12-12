@@ -3,12 +3,10 @@
 public class LibraryException extends Exception {
 
     public LibraryException(String message) {
-        // TODO: Truyền thông báo lỗi (message) lên constructor của lớp cha Exception.
         super(message);
     }
 
     public LibraryException(String message, Throwable cause) {
-        // TODO: Truyền thông báo lỗi (message) và nguyên nhân gốc (cause) lên lớp cha Exception.
         super(message, cause);
     }
 }

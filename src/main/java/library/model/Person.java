@@ -18,7 +18,6 @@ public abstract class Person {
         this.email = email;
     }
 
-    // TODO: Trả về chuỗi mô tả vai trò và thông tin chi tiết của cá nhân.
     public abstract String getRoleDescription();
 
     public String getId() {

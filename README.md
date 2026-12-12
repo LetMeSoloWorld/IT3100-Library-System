@@ -75,35 +75,29 @@ src/
 ### Yêu cầu môi trường
 
 * JDK 21 trở lên
-* Apache Maven 3.8+ (hoặc chạy trực tiếp trong IntelliJ IDEA)
+* IntelliJ IDEA (khuyên dùng, đã tích hợp sẵn Maven) hoặc Apache Maven 3.8+ đã cấu hình biến môi trường `PATH`
 
 ### Khởi chạy ứng dụng
 
+**Cách 1: Chạy trực tiếp trên IntelliJ IDEA (Khuyên dùng)**
+1. Mở dự án bằng IntelliJ IDEA và bấm **Reload All Maven Projects** để tải các thư viện trong `pom.xml`.
+2. Mở file `src/main/java/library/Main.java` và bấm nút **Run (▶)** để khởi chạy giao diện JavaFX với SQLite mặc định.
+3. Để chạy kiểm thử tự động: mở bảng **Maven** bên phải → **Lifecycle** → nháy đúp **`test`** (hoặc chuột phải vào `LibraryServiceTest.java` → **Run**).
+
+**Cách 2: Chạy bằng dòng lệnh (yêu cầu máy đã cài Maven vào `PATH`)**
 ```bash
 # Chạy giao diện JavaFX với SQLite mặc định (tự tạo file library.sqlite kèm dữ liệu mẫu)
 mvn javafx:run
 
-```
-
-Các chế độ khởi chạy khác từ `library.Main`:
-
-* Chạy bằng dữ liệu trên RAM (không ghi SQLite): truyền tham số `--in-memory`
-* Chạy giao diện dòng lệnh (Console): truyền tham số `--console`
-
-### Chạy kiểm thử tự động (JUnit 5)
-
-```bash
+# Chạy kiểm thử tự động (JUnit 5)
 mvn clean test
-
 ```
-
 Kết quả kỳ vọng: `Tests run: 15, Failures: 0, Errors: 0, Skipped: 0`.
 
 > **Lưu ý dữ liệu mẫu:** Lần chạy đầu tiên (khi chưa có file `library.sqlite`), hệ thống tự động khởi tạo 10 tài liệu (7 Sách, 3 Luận văn), 5 độc giả đủ 3 hạng tín nhiệm (*Uy tín, Bình thường, Cảnh cáo*) và 9 phiếu mượn ở đủ 3 trạng thái. Để reset về dữ liệu gốc, đóng ứng dụng và xóa file `library.sqlite`.
 
----
 
-## 5. Thành viên thực hiện
+---
 
 ## 5. Thành viên & Phân công công việc (Nhóm 16)
 
